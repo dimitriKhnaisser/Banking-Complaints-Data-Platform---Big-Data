@@ -55,3 +55,7 @@ Subsequent runs read `data/raw/cfpb/api/high_water_mark.json` and start from the
 Run offline acquisition tests with `python -m unittest discover -s tests -v` (or `python -m pytest`).
 
 See [the acquisition implementation guide](docs/acquisition/ACQUISITION_IMPLEMENTATION_GUIDE.md) for implementation details and [the acceptance test runbook](docs/acquisition/PERSON_1_ACCEPTANCE_TEST_RUNBOOK.md) for the plain-language handoff, current checkpoint, manual run steps and verified results.
+
+## Spark processing
+
+Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. See [the processing guide](processing/README.md) for local/MinIO inputs, filter options, deduplication policy and run commands.

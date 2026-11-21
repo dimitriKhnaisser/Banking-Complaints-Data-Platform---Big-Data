@@ -1,0 +1,67 @@
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+from pyspark.sql import SparkSession
+
+from processing.curate import curate, read_sources
+
+
+class ProcessingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.spark = (SparkSession.builder.master("local[1]")
+                     .appName("processing-tests")
+                     .config("spark.ui.enabled", "false")
+                     .getOrCreate())
+        cls.spark.sparkContext.setLogLevel("ERROR")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.spark.stop()
+
+    def test_api_fixture_and_synthetic_csv_detect_invalid_and_duplicate_records(self):
+        fixture = Path(__file__).parent / "fixtures" / "sample_api_response.json"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            csv_path = Path(temp_dir) / "historical.csv"
+            columns = ["Complaint ID", "Date received", "Product", "Sub-product",
+                       "Issue", "Company", "State", "Date sent to company"]
+            rows = [
+                ["9000000001", "2026-11-20", "Student loan", "Federal student loan servicing",
+                 "Dealing with your lender or servicer", "Older company value", "CA", "2026-11-22"],
+                ["9000000002", "not-a-date", "Student loan", "Servicing", "Payment", "Example", "NY", ""],
+                ["9000000003", "2026-11-19", "Credit card", "", "Payment", "Example", "NY", "2026-11-20"],
+            ]
+            with csv_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(columns)
+                writer.writerows(rows)
+
+            raw = read_sources(self.spark, str(csv_path), str(fixture))
+            curated, quarantine, report = curate(raw)
+            retained = curated.select("complaint_id", "company", "year_month").collect()
+            rejected_count = quarantine.filter("record_status = 'rejected'").count()
+            replayed, _, replay_report = curate(raw)
+            replayed_count = replayed.count()
+
+        self.assertEqual(len(retained), 1)
+        self.assertEqual(retained[0]["complaint_id"], "9000000001")
+        self.assertEqual(retained[0]["company"], "Example Servicer")
+        self.assertEqual(retained[0]["year_month"], "2026-11")
+        self.assertEqual(report["input_count"], 4)
+        self.assertEqual(report["rejected_count"], 1)
+        self.assertEqual(report["filtered_out_count"], 1)
+        self.assertEqual(report["duplicate_row_count"], 1)
+        self.assertTrue(report["retained_ids_unique"])
+        self.assertEqual(report["retained_duplicate_complaint_id_count"], 0)
+        self.assertNotIn("curated_complaint_ids_not_unique", report["failures"])
+        self.assertEqual(report["date_validity"]["invalid_date_received_count"], 1)
+        self.assertEqual(report["conflicting_complaint_id_count"], 1)
+        self.assertEqual(rejected_count, 1)
+        self.assertEqual(replayed_count, 1)
+        self.assertEqual(replay_report["duplicate_row_count"], report["duplicate_row_count"])
+
+
+if __name__ == "__main__":
+    unittest.main()
