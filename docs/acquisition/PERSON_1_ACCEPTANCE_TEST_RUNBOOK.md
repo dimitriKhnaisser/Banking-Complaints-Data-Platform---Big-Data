@@ -10,7 +10,7 @@ This runbook covers the acquisition role only. It does not test Spark transforma
 
 ## Handover summary - read this first
 
-This copy contains the first project part: CFPB data acquisition and raw storage. It prepares the historical download/extraction flow and the incremental API flow. It does not finish the Spark, MongoDB, analysis or dashboard parts of the platform.
+This copy contains the first project part: CFPB data acquisition and raw storage. It prepares the historical download/extraction flow and the incremental API flow. It does not finish the Spark, MongoDB, analysis or dashboard parts of the platform. The working copy has not been committed or pushed, so a clone of the current GitHub repository will not contain these changes until the team transfers and publishes them.
 
 The historical CFPB snapshot is already present locally and in MinIO. Routine API runs do not download the large historical archive again. The incremental collector saves each complete API response as raw JSON, writes a manifest, uploads the run to MinIO, and then updates the checkpoint.
 
@@ -54,9 +54,36 @@ The checkpoint currently says the last successful call was `2026-11-20T16:40:36Z
 - Offline tests for success, empty results, pagination, retries, failures, replay and safe upload behavior.
 - Setup and handoff instructions in this runbook and the implementation guide.
 
+Key files to transfer/review with this component are `.gitignore`, `.env.example`, `README.md`, `requirements.txt`, `ingestion/full_load.py`, `ingestion/extract_manifest.py`, `ingestion/upload_raw.py`, `ingestion/incremental_api.py`, `ingestion/run_incremental.py`, `tests/test_acquisition.py` and `tests/fixtures/sample_api_response.json`.
+
 The main component files are `ingestion/full_load.py` (historical ZIP download), `ingestion/extract_manifest.py` (stream extraction and counts), `ingestion/incremental_api.py` (API paging and local checkpoint), `ingestion/run_incremental.py` (API run, MinIO upload and checkpoint publication) and `ingestion/upload_raw.py` (MinIO uploads). `tests/test_acquisition.py` contains the offline checks.
 
 The copied project has not been committed or pushed. The historical dataset was not downloaded again. No background collector is running, and no Windows scheduled task was registered. The Docker services, MongoDB, Spark processing and dashboard were not tested as part of this acquisition handoff.
+
+## Fresh GitHub clone: restore the working setup
+
+After the acquisition changes in this copy are transferred and pushed, a GitHub clone will contain the code and instructions but not `.env`, `.venv`, or `data/`. These are excluded because they contain local credentials, installed packages and raw data. The historical data and the current checkpoint are in Silo MinIO.
+
+In Git Bash, after cloning and changing into the new repository folder:
+
+```bash
+py -3.10 -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Fill `.env` with the correct Silo endpoint, bucket and credentials. Keep it private. Do not start a separate MinIO container if the team intends to use an existing Silo instance; make sure `S3_ENDPOINT` points to that instance.
+
+Restore the checkpoint from Silo before the next normal API run. From the repository root, run:
+
+```bash
+mkdir -p data/raw/cfpb/api
+./.venv/Scripts/python.exe -c "from pathlib import Path; from ingestion.upload_raw import BUCKET,get_client; p=Path('data/raw/cfpb/api/high_water_mark.json'); p.parent.mkdir(parents=True,exist_ok=True); get_client().download_file(BUCKET,'cfpb/api/high_water_mark.json',str(p)); print('Checkpoint restored:',p)"
+```
+
+Then run the one-shot API command from the handover summary. The repository must be able to reach the same Silo MinIO service, and the local `.env` must contain valid credentials. If the Silo bucket has no checkpoint yet, start with an explicit, small `--start-date` / `--end-date` range instead.
+
+The full historical CSV and ZIP are also excluded from GitHub. They remain in MinIO under `cfpb/full_load/`; a teammate who needs those files should read them from Silo rather than download the historical archive again. Restoring `high_water_mark.json` restores only the checkpoint; it does not copy the historical CSV or previous API run folders onto the new computer. The project currently has no bulk MinIO-to-local restore command. If an exact local copy is needed, copy the required objects from the `raw` bucket into matching paths under `data/raw/cfpb/`. The CFPB API command collects a fresh requested date window, so its new response files are not guaranteed to match an earlier run.
 
 ## Safety rules
 

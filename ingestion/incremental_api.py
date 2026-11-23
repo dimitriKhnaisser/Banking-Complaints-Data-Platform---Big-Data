@@ -17,6 +17,7 @@ ROOT = Path("data/raw/cfpb/api")
 STATE_PATH = ROOT / "high_water_mark.json"
 MAX_ATTEMPTS = 3
 MAX_FROM = 100_000
+MAX_REQUEST_FROM = 10_000
 DEFAULT_PAGE_SIZE = 1000
 MAX_PAGE_SIZE = 1000
 RETRYABLE_STATUS = {408, 425, 429, 500, 502, 503, 504}
@@ -39,7 +40,12 @@ def get_page(session, params):
             if attempt == MAX_ATTEMPTS:
                 break
         time.sleep(min(2 ** (attempt - 1), 8) + random.uniform(0, 0.25))
-    raise RuntimeError(f"API request failed after {attempt} attempt(s): {last_error}") from last_error
+    response = getattr(last_error, "response", None)
+    response_body = response.text.strip()[:1000] if response is not None else ""
+    details = f"; response body: {response_body}" if response_body else ""
+    raise RuntimeError(
+        f"API request failed after {attempt} attempt(s): {last_error}{details}"
+    ) from last_error
 
 
 def extract_hits(payload):
@@ -102,7 +108,10 @@ def collect(start_date: date, end_date: date, overlap_days=0, page_size=1000, se
             "date_received_min": start_date.isoformat(),
             "date_received_max": (end_date + timedelta(days=1)).isoformat(),
             "size": page_size,
-            "frm": frm,
+            # CFPB's live endpoint currently validates frm <= 10000, even
+            # though the published schema allows 100000. Beyond that point,
+            # search_after carries the cursor; keep the request offset capped.
+            "frm": min(frm, MAX_REQUEST_FROM),
             "page": page_number,
             "sort": "created_date_desc",
             "no_aggs": "true",
