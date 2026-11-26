@@ -42,7 +42,7 @@ python ingestion/extract_manifest.py --ingest-date 2026-11-20
 python ingestion/upload_raw.py --ingest-date 2026-11-20
 ```
 
-The supplied copy already has a complete `2026-11-12` local partition; upload it without downloading or extracting again using `python ingestion/upload_raw.py --ingest-date 2026-11-12`. Uploads are checksum-aware: identical objects are skipped; a legacy or conflicting object without matching SHA-256 metadata stops unless `--force` is explicit and replacement is intended.
+If a complete historical partition has been copied into `data/raw/cfpb/full_load/`, upload it using `python ingestion/upload_raw.py --ingest-date YYYY-MM-DD` with its actual partition date. A Git checkout does not include the raw data. Uploads are checksum-aware: identical objects are skipped; a legacy or conflicting object without matching SHA-256 metadata stops unless `--force` is explicit and replacement is intended.
 
 Incremental API ingestion (first run requires a starting date):
 
@@ -59,3 +59,5 @@ See [the acquisition implementation guide](docs/acquisition/ACQUISITION_IMPLEMEN
 ## Spark processing
 
 Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. To run it in Docker and publish a versioned copy to Silo, start Docker Desktop and run `docker compose up -d minio` followed by `docker compose --profile processing run --rm processing`. See [the processing guide](processing/README.md) for prerequisites, inspecting results in Silo, a small demo, and filter options.
+
+For a complete Windows walkthrough of a fresh environment, ingestion, processing and verification, see [the Parts 1 and 2 setup guide](docs/PART_1_AND_2_SETUP_GUIDE.md).
