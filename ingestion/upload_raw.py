@@ -1,9 +1,10 @@
 """Piece C: upload the raw full-load files to MinIO (S3-compatible storage)."""
 import argparse
 import hashlib
+import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import boto3
@@ -63,7 +64,7 @@ def upload_files(local_files, prefix, force=False):
                             max_concurrency=2)
     for local_file, name in local_files:
         if not local_file.exists():
-            sys.exit(f"Missing local file: {local_file}")
+            raise FileNotFoundError(f"Missing local file: {local_file}")
         key = f"{prefix}/{name}"
         local_hash = sha256_of(local_file)
         try:
@@ -91,7 +92,7 @@ def upload_files(local_files, prefix, force=False):
         status = "OK" if stored == local and verified_hash else "MISMATCH"
         print(f"  {BUCKET}/{key}  local={local}  stored={stored}  {status}")
         if stored != local or not verified_hash:
-            sys.exit("Upload size/checksum metadata verification failed.")
+            raise RuntimeError("Upload size/checksum metadata verification failed.")
 
 
 def upload_incremental_run(ingest_date, run_id, force=False):
@@ -105,10 +106,35 @@ def upload_incremental_run(ingest_date, run_id, force=False):
     upload_files(files, f"cfpb/api/ingest_date={ingest_date}/run_id={run_id}", force=force)
 
 
-def upload_high_water_mark(force=False):
-    path = Path("data/raw/cfpb/api/high_water_mark.json")
+def upload_high_water_mark(force=False, path=None):
+    path = Path(path or "data/raw/cfpb/api/high_water_mark.json")
     if path.exists():
         upload_files([(path, "high_water_mark.json")], "cfpb/api", force=force)
+
+
+def download_high_water_mark(path=None):
+    """Restore the shared checkpoint before a run; leave local state intact if none exists."""
+    path = Path(path or "data/raw/cfpb/api/high_water_mark.json")
+    temp_path = path.with_name(path.name + ".download.part")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    s3 = get_client()
+    try:
+        try:
+            s3.download_file(BUCKET, "cfpb/api/high_water_mark.json", str(temp_path))
+        except ClientError as exc:
+            code = str(exc.response.get("Error", {}).get("Code", ""))
+            status = exc.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+            if status == 404 or code in {"404", "NoSuchKey", "NotFound", "NoSuchBucket"}:
+                return False
+            raise
+        state = json.loads(temp_path.read_text(encoding="utf-8"))
+        date.fromisoformat(state["high_water_mark"])
+        os.replace(temp_path, path)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise RuntimeError(f"Silo high-water mark is invalid: {exc}") from exc
+    finally:
+        temp_path.unlink(missing_ok=True)
+    return True
 
 
 def main():
@@ -138,7 +164,10 @@ def main():
         if not any(key == "manifest.json" for _, key in local_files):
             sys.exit(f"Incremental run has no manifest: {local_dir}")
 
-    upload_files(local_files, prefix, force=args.force)
+    try:
+        upload_files(local_files, prefix, force=args.force)
+    except (OSError, RuntimeError, ClientError) as exc:
+        sys.exit(str(exc))
     print("Upload complete.")
 
 
