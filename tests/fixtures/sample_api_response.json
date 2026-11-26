@@ -6,12 +6,14 @@
     "hits": [
       {
         "_source": {
-          "complaint_id": 9000000001,
-          "date_received": "2026-11-20",
+          "complaint_id": "9000000001",
+          "date_received": "2026-11-20T07:32:00.000Z",
           "product": "Student loan",
           "sub_product": "Federal student loan servicing",
           "issue": "Dealing with your lender or servicer",
           "company": "Example Servicer",
+          "company_response": "Closed with explanation",
+          "timely": "Yes",
           "state": "CA",
           "submitted_via": "Web"
         }

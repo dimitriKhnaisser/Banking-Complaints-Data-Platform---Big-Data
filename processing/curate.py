@@ -13,14 +13,14 @@ from botocore.client import Config
 from dotenv import load_dotenv
 from pyspark.sql import SparkSession, Window
 from pyspark.sql import functions as F
-from pyspark.sql.types import ArrayType, LongType, StringType, StructField, StructType
+from pyspark.sql.types import ArrayType, StringType, StructField, StructType
 
 
 API_SCHEMA = StructType([
     StructField("hits", StructType([
         StructField("hits", ArrayType(StructType([
             StructField("_source", StructType([
-                StructField("complaint_id", LongType(), True),
+                StructField("complaint_id", StringType(), True),
                 StructField("date_received", StringType(), True),
                 StructField("product", StringType(), True),
                 StructField("sub_product", StringType(), True),
@@ -34,7 +34,9 @@ API_SCHEMA = StructType([
                 StructField("submitted_via", StringType(), True),
                 StructField("date_sent_to_company", StringType(), True),
                 StructField("company_response_to_consumer", StringType(), True),
+                StructField("company_response", StringType(), True),
                 StructField("timely_response", StringType(), True),
+                StructField("timely", StringType(), True),
                 StructField("consumer_disputed", StringType(), True),
                 StructField("consumer_complaint_narrative", StringType(), True),
                 StructField("company_public_response", StringType(), True),
@@ -146,6 +148,11 @@ def read_sources(spark, historical_paths, api_paths):
         api = api.withColumn("source_file", F.input_file_name())
         api = api.select(F.explode("hits.hits").alias("hit"), "source_file")
         api = api.select("hit._source.*", "source_file")
+        api = (api.withColumn("company_response_to_consumer", F.coalesce(
+            F.col("company_response_to_consumer"), F.col("company_response")))
+               .withColumn("timely_response", F.coalesce(
+                   F.col("timely_response"), F.col("timely")))
+               .drop("company_response", "timely"))
         api = _canonicalize(api).withColumn("source_type", F.lit("incremental_api"))
         for field in CANONICAL_FIELDS:
             api = api.withColumn(field, F.col(field).cast(StringType()))
@@ -173,10 +180,16 @@ def _clean_text(column):
 
 
 def _parse_date(column):
+    # API dates can include a UTC timestamp; retain the date component without
+    # changing it through the Spark session's local timezone.
+    value = F.when(
+        column.rlike(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"),
+        F.substring(column, 1, 10),
+    ).otherwise(column)
     return F.coalesce(
-        F.to_date(column, "yyyy-MM-dd"),
-        F.to_date(column, "M/d/yyyy"),
-        F.to_date(column, "MM/dd/yyyy"),
+        F.to_date(value, "yyyy-MM-dd"),
+        F.to_date(value, "M/d/yyyy"),
+        F.to_date(value, "MM/dd/yyyy"),
     )
 
 

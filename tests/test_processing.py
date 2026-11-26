@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession
 
-from processing.curate import curate, read_sources
+from processing.curate import _parse_date, curate, read_sources
 
 
 class ProcessingTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class ProcessingTests(unittest.TestCase):
 
             raw = read_sources(self.spark, str(csv_path), str(fixture))
             curated, quarantine, report = curate(raw)
-            retained = curated.select("complaint_id", "company", "year_month").collect()
+            retained = curated.select("complaint_id", "company", "year_month", "timely_response", "company_response_to_consumer").collect()
             rejected_count = quarantine.filter("record_status = 'rejected'").count()
             replayed, _, replay_report = curate(raw)
             replayed_count = replayed.count()
@@ -49,6 +49,8 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(retained[0]["complaint_id"], "9000000001")
         self.assertEqual(retained[0]["company"], "Example Servicer")
         self.assertEqual(retained[0]["year_month"], "2026-11")
+        self.assertEqual(retained[0]["timely_response"], "Yes")
+        self.assertEqual(retained[0]["company_response_to_consumer"], "Closed with explanation")
         self.assertEqual(report["input_count"], 4)
         self.assertEqual(report["rejected_count"], 1)
         self.assertEqual(report["filtered_out_count"], 1)
@@ -80,6 +82,15 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(report["categorical_validity"]["state"]["count"], 1)
         self.assertEqual(report["categorical_validity"]["timely_response"]["count"], 1)
         self.assertEqual(report["date_validity"]["negative_referral_interval_count"], 1)
+
+    def test_api_utc_timestamp_is_parsed_as_receipt_date(self):
+        from pyspark.sql import functions as F
+        frame = self.spark.createDataFrame([
+            ("2026-11-25T07:32:00.000Z",), ("11/25/2026",), ("invalid",)
+        ], ["value"])
+        dates = [str(row.date) if row.date else None for row in
+                 frame.select(_parse_date(F.col("value")).alias("date")).collect()]
+        self.assertEqual(dates, ["2026-11-25", "2026-11-25", None])
 
 
 if __name__ == "__main__":

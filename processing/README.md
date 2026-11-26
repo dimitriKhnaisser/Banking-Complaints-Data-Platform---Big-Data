@@ -9,11 +9,12 @@ This component reads Part 1's raw CFPB CSV and API response objects, produces co
 - MinIO historical CSV: bucket `raw`, key prefix `cfpb/full_load/ingest_date=.../complaints.csv`.
 - MinIO API pages: bucket `raw`, key prefix `cfpb/api/ingest_date=.../run_id=.../response_*.json`.
 - Historical CSV headers are normalized from CFPB's labels, but `complaint_id`, `date_received`, `product`, and `issue` must be present. All CSV columns are initially read as strings. API page JSON uses an explicit schema for the CFPB `hits.hits[*]._source` envelope.
+- API complaint IDs are read as strings; API `timely` and `company_response` map to the same canonical fields as CSV `Timely response?` and `Company response to consumer`.
 - A successful API run's adjacent `manifest.json` supplies `completed_at_utc` for source precedence. Page paths and run IDs are retained as lineage columns. The MinIO reader downloads extracted CSVs, API response pages, and API manifests into temporary local staging; ZIP archives and `high_water_mark.json` are not treated as complaint records.
 
 ## Transformations and policies
 
-String fields are trimmed, repeated whitespace is collapsed, product values are case-folded, and common empty/null spellings become null. Sub-product and issue labels retain their case. The original product, sub-product, and issue labels are retained in `*_source` fields. Dates accept `YYYY-MM-DD` and US slash-separated formats. Rows without a numeric complaint ID or with a missing/invalid receipt date are rejected with reasons. Invalid company referral dates and negative intervals are retained but flagged in the quarantine output; missing referral dates remain null and have no interval.
+String fields are trimmed, repeated whitespace is collapsed, product values are case-folded, and common empty/null spellings become null. Sub-product and issue labels retain their case. The original product, sub-product, and issue labels are retained in `*_source` fields. Dates accept `YYYY-MM-DD`, UTC API timestamps such as `YYYY-MM-DDTHH:mm:ss.sssZ`, and US slash-separated formats. Rows without a numeric complaint ID or with a missing/invalid receipt date are rejected with reasons. Invalid company referral dates and negative intervals are retained but flagged in the quarantine output; missing referral dates remain null and have no interval.
 
 The default selected product is `Student loan`, matching the acquisition handoff. Optional `--sub-product` and `--issue` filters are exact case-insensitive label matches; the acquisition component does not define narrower team selections, so these remain user-configurable. Year, month, year-month, and days-to-company fields are derived after validation.
 
@@ -60,6 +61,14 @@ After a successful run, inspect the quality report, schema and sample rows in th
 ```powershell
 docker compose --profile processing run --rm --entrypoint python processing -m processing.inspect --output data/curated/cfpb --rows 5
 ```
+
+To make a local browser view of the run counts (using the actual selected product as the scope):
+
+```powershell
+python -m processing.report_view --output data/curated/cfpb --scope "Student loan"
+```
+
+Open `data/curated/cfpb/quality_overview.html` in a browser. To include the overview in Silo, generate it before calling `publish_outputs` or upload the file to the corresponding run prefix.
 
 For the fixture, replace the output path with `data/curated/demo`. The `curated` dataset is the complaint-level handoff to Part 3; `aggregates` provides precomputed counts; `quarantine` contains rejected rows and retained suspicious rows, so it must not be appended to the curated records. Read the report's `status`, counts and reconciliation before passing a run on. A warning does not necessarily mean the run failed; inspect its `warnings` list. The printed schema is the authoritative contract for the run, including Spark types. Timestamps in paths and temporary local source paths are lineage metadata, not stable object URLs.
 
