@@ -62,6 +62,25 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(replayed_count, 1)
         self.assertEqual(replay_report["duplicate_row_count"], report["duplicate_row_count"])
 
+    def test_invalid_categories_and_negative_interval_are_reported(self):
+        raw = self.spark.createDataFrame([
+            ("101", "2026-01-03", "Student loan", "Payment", "xx", "perhaps", "2026-01-01"),
+            ("102", "2026-01-03", "Student loan", "Payment", "ca", "yes", None),
+        ], ["complaint_id", "date_received", "product", "issue", "state",
+            "timely_response", "date_sent_to_company"])
+        curated, quarantine, report = curate(raw)
+        rows = {row.complaint_id: row for row in curated.select(
+            "complaint_id", "state", "timely_response", "suspicious_reason").collect()}
+        self.assertEqual(rows["102"].state, "CA")
+        self.assertEqual(rows["102"].timely_response, "Yes")
+        self.assertIn("invalid_state", rows["101"].suspicious_reason)
+        self.assertIn("invalid_timely_response", rows["101"].suspicious_reason)
+        self.assertIn("negative_referral_interval", rows["101"].suspicious_reason)
+        self.assertEqual(quarantine.filter("record_status = 'suspicious'").count(), 1)
+        self.assertEqual(report["categorical_validity"]["state"]["count"], 1)
+        self.assertEqual(report["categorical_validity"]["timely_response"]["count"], 1)
+        self.assertEqual(report["date_validity"]["negative_referral_interval_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

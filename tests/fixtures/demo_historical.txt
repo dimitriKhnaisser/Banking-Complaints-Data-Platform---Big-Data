@@ -1,0 +1,4 @@
+Complaint ID,Date received,Product,Sub-product,Issue,Company,State,Date sent to company
+9000000001,2026-11-20,Student loan,Federal student loan servicing,Dealing with your lender or servicer,Older company value,CA,2026-11-22
+9000000002,not-a-date,Student loan,Servicing,Payment,Example,NY,
+9000000003,2026-11-19,Credit card,,Payment,Example,NY,2026-11-20

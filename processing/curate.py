@@ -3,14 +3,9 @@ import argparse
 import glob
 import json
 import os
-import os
-import tempfile
 import re
 import tempfile
 from datetime import datetime, timezone
-import boto3
-from botocore.client import Config
-from dotenv import load_dotenv
 from pathlib import Path
 
 import boto3
@@ -71,6 +66,8 @@ ALIASES = {
 CANONICAL_FIELDS = tuple(ALIASES)
 MISSING_VALUES = ("", "na", "n/a", "null", "none")
 REQUIRED_FIELDS = ("complaint_id", "date_received", "product", "issue")
+STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AS GU MP PR VI AA AE AP".split())
+YES_NO_FIELDS = ("timely_response", "consumer_disputed")
 
 
 def _column_name(name):
@@ -132,7 +129,8 @@ def read_sources(spark, historical_paths, api_paths):
     frames = []
     if historical_files:
         historical = (spark.read.option("header", True).option("inferSchema", False)
-                      .option("mode", "PERMISSIVE").csv(historical_files))
+                      .option("mode", "PERMISSIVE").option("multiLine", True)
+                      .option("escape", '"').csv(historical_files))
         _validate_columns(historical.columns, "Historical CSV")
         historical = _canonicalize(historical).withColumn("source_file", F.input_file_name())
         historical = historical.withColumn("source_type", F.lit("historical"))
@@ -198,6 +196,7 @@ def _quality_summary(frame, input_count, rejected_count, filtered_count,
     fields = {
         name: {
             "present": int(completeness.get(name) or 0),
+            "missing": retained_count - int(completeness.get(name) or 0),
             "completeness": (float(completeness.get(name) or 0) / retained_count) if retained_count else 0.0,
         }
         for name in CANONICAL_FIELDS
@@ -222,6 +221,16 @@ def _quality_summary(frame, input_count, rejected_count, filtered_count,
         warnings.append("suspicious_records_present")
     if freshness_lag is not None and freshness_lag > 7:
         warnings.append("latest_complaint_is_older_than_7_days")
+    invalid_values = {}
+    for name, valid in [("state", STATE_CODES)] + [(name, ("Yes", "No")) for name in YES_NO_FIELDS]:
+        invalid = frame.filter(F.col(name).isNotNull() & ~F.col(name).isin(*valid))
+        examples = invalid.groupBy(name).count().orderBy(F.desc("count"), F.asc(name)).limit(10).collect()
+        invalid_values[name] = {
+            "count": invalid.count(),
+            "examples": [{"value": row[name], "count": row["count"]} for row in examples],
+        }
+    category_examples = (frame.groupBy("product_source", "sub_product_source", "issue_source", "sub_issue")
+                         .count().orderBy(F.desc("count")).limit(20).collect())
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "input_count": input_count,
@@ -249,12 +258,14 @@ def _quality_summary(frame, input_count, rejected_count, filtered_count,
             "missing_date_sent_to_company_count": missing_sent_count,
             "negative_referral_interval_count": negative_interval_count,
         },
+        "categorical_validity": invalid_values,
         "category_consistency": {
             "distinct_product_labels": frame.select("product").distinct().count(),
             "distinct_sub_product_labels": frame.select("sub_product").distinct().count(),
             "distinct_issue_labels": frame.select("issue").distinct().count(),
             "non_selected_product_retained_count": frame.filter(
                 F.lower("product") != product_filter.strip().lower()).count(),
+            "source_combination_examples": [row.asDict() for row in category_examples],
         },
         "freshness": {"latest_date_received": str(max_received) if max_received else None,
                       "lag_days": freshness_lag},
@@ -279,6 +290,11 @@ def curate(raw, product_filter="Student loan", sub_product_filters=None,
     frame = frame.withColumn("date_sent_to_company_source", F.col("date_sent_to_company").cast(StringType()))
     for field in CANONICAL_FIELDS:
         frame = frame.withColumn(field, _clean_text(F.col(field)))
+    frame = frame.withColumn("state", F.upper(F.col("state")))
+    for field in YES_NO_FIELDS:
+        frame = frame.withColumn(field, F.when(F.lower(F.col(field)) == "yes", "Yes")
+                                 .when(F.lower(F.col(field)) == "no", "No")
+                                 .otherwise(F.col(field)))
     frame = frame.withColumn("product", _normalized_label(F.col("product_source")))
     for field in ("sub_product", "issue"):
         frame = frame.withColumn(field, _clean_text(F.col(f"{field}_source")))
@@ -352,6 +368,9 @@ def curate(raw, product_filter="Student loan", sub_product_filters=None,
                      ~sent_missing &
                    F.col("date_sent_to_company").isNull(), F.lit("invalid_date_sent_to_company")),
             F.when(F.col("days_to_company") < 0, F.lit("negative_referral_interval")),
+            F.when(F.col("state").isNotNull() & ~F.col("state").isin(*STATE_CODES), F.lit("invalid_state")),
+            *[F.when(F.col(name).isNotNull() & ~F.col(name).isin("Yes", "No"),
+                     F.lit(f"invalid_{name}")) for name in YES_NO_FIELDS],
         ), lambda reason: reason.isNotNull()))))
 
     # Keep rejected and suspicious rows visible to downstream reviewers.
@@ -387,6 +406,19 @@ def run(spark, historical_paths, api_paths, output_dir, product_filter="Student 
         sub_product_filters=None, issue_filters=None):
     raw = read_sources(spark, historical_paths, api_paths)
     curated, quarantine, report = curate(raw, product_filter, sub_product_filters, issue_filters)
+    manifest_times = []
+    for path in _expanded_paths(historical_paths) + _expanded_paths(api_paths):
+        manifest = Path(path).parent / "manifest.json"
+        try:
+            metadata = json.loads(manifest.read_text(encoding="utf-8"))
+            if metadata.get("outcome") == "success":
+                timestamp = metadata.get("completed_at_utc") or metadata.get("manifest_created_at_utc")
+                if timestamp:
+                    manifest_times.append(timestamp)
+        except (OSError, json.JSONDecodeError):
+            pass
+    report["freshness"]["latest_successful_ingestion_utc"] = max(manifest_times, default=None)
+    report["freshness"]["serving_refresh_utc"] = None  # Part 3 owns serving refreshes.
     output = Path(output_dir)
     curated.write.mode("overwrite").parquet(str(output / "curated"))
     quarantine.write.mode("overwrite").parquet(str(output / "quarantine"))
@@ -424,11 +456,13 @@ def run_from_minio(spark, output_dir, product_filter="Student loan",
             for item in page.get("Contents", []):
                 key = item["Key"]
                 is_csv = key.startswith(f"{prefix}/full_load/") and key.endswith("/complaints.csv")
+                is_historical_manifest = (key.startswith(f"{prefix}/full_load/") and
+                                          key.endswith("/manifest.json"))
                 is_api_page = (key.startswith(f"{prefix}/api/") and
                                re.search(r"response_\d+\.json$", key) is not None)
                 is_api_manifest = (key.startswith(f"{prefix}/api/") and
                                    key.endswith("/manifest.json"))
-                if not (is_csv or is_api_page or is_api_manifest):
+                if not (is_csv or is_historical_manifest or is_api_page or is_api_manifest):
                     continue
                 destination = root / Path(key)
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -440,6 +474,28 @@ def run_from_minio(spark, output_dir, product_filter="Student loan",
             raise FileNotFoundError(f"No raw CSV or API pages found in s3://{bucket}/{prefix}/")
         return run(spark, historical, api, output_dir, product_filter,
                    sub_product_filters, issue_filters)
+
+
+def publish_outputs(output_dir, endpoint=None, bucket=None, prefix="cfpb/processing"):
+    """Upload a versioned copy of the outputs to S3-compatible storage."""
+    load_dotenv()
+    access_key = os.getenv("MINIO_ROOT_USER")
+    secret_key = os.getenv("MINIO_ROOT_PASSWORD")
+    if not access_key or not secret_key:
+        raise RuntimeError("Set MINIO_ROOT_USER and MINIO_ROOT_PASSWORD before publishing")
+    client = boto3.client(
+        "s3", endpoint_url=endpoint or os.getenv("S3_ENDPOINT", "http://localhost:9000"),
+        aws_access_key_id=access_key, aws_secret_access_key=secret_key,
+        region_name="us-east-1", config=Config(s3={"addressing_style": "path"}),
+    )
+    bucket = bucket or os.getenv("S3_BUCKET", "raw")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    destination = f"{prefix.strip('/')}/run_id={run_id}"
+    root = Path(output_dir)
+    for path in sorted(root.rglob("*")):
+        if path.is_file() and not path.name.startswith((".", "_")):
+            client.upload_file(str(path), bucket, f"{destination}/{path.relative_to(root).as_posix()}")
+    return f"s3://{bucket}/{destination}/"
 
 
 def main(argv=None):
@@ -454,6 +510,7 @@ def main(argv=None):
     parser.add_argument("--product", default="Student loan")
     parser.add_argument("--sub-product", action="append")
     parser.add_argument("--issue", action="append")
+    parser.add_argument("--publish", action="store_true", help="Upload outputs to a versioned Silo/MinIO prefix")
     args = parser.parse_args(argv)
     historical = args.historical or ["data/raw/cfpb/full_load/ingest_date=*/complaints.csv"]
     api = args.api or ["data/raw/cfpb/api/ingest_date=*/run_id=*/response_*.json"]
@@ -468,6 +525,8 @@ def main(argv=None):
             report = run(spark, historical, api, args.output, args.product,
                          args.sub_product, args.issue)
         print(json.dumps(report, indent=2))
+        if args.publish:
+            print("Published outputs:", publish_outputs(args.output, args.endpoint, args.bucket))
         if report["status"] == "fail":
             raise SystemExit(2)
     finally:

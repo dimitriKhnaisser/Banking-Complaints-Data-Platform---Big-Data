@@ -58,4 +58,4 @@ See [the acquisition implementation guide](docs/acquisition/ACQUISITION_IMPLEMEN
 
 ## Spark processing
 
-Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. See [the processing guide](processing/README.md) for local/MinIO inputs, filter options, deduplication policy and run commands.
+Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. To run it in Docker and publish a versioned copy to Silo, start Docker Desktop and run `docker compose up -d minio` followed by `docker compose --profile processing run --rm processing`. See [the processing guide](processing/README.md) for prerequisites, inspecting results in Silo, a small demo, and filter options.
