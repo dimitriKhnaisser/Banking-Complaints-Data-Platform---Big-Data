@@ -1,0 +1,4 @@
+# Part 3 (MongoDB serving layer) dependencies, in addition to the root requirements.txt.
+# Kept separate so the shared requirements file is not changed without the team.
+pymongo==4.18.3
+pyarrow==25.0.1
