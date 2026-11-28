@@ -95,7 +95,7 @@ counts, so a rerun of the same data shows `inserted: 0, updated: 0`.
 | Q3 | Company response mix within each loan type | complaint_stats_monthly |
 | Q4 | Timely response rate = Yes / (Yes + No) by loan type; other values counted separately and excluded from the denominator | complaint_stats_monthly |
 | Q5 | Top states, split by loan type | complaint_stats_monthly |
-| Q6 | Top companies with median days to referral and timely counts | complaints |
+| Q6 | Top companies with timely-response rate, average days to referral and share referred the same day | complaints |
 | Q7 | Freshness: latest complaint date, last successful serving refresh | complaints, load_runs |
 
 ## Index measurement

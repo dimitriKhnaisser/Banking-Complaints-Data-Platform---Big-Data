@@ -7,7 +7,7 @@ Every query takes the same optional dashboard filters:
     states, issues       lists of exact values
 
 Queries 1-5 read ``complaint_stats_monthly`` (small, pre-aggregated). Query 6 needs per-complaint
-values (median days to company) and reads ``complaints``. Query 7 is the freshness indicator.
+values (referral delay per company) and reads ``complaints``. Query 7 is the freshness indicator.
 
 Run all of them and save the results as evidence:
     python -m serving.queries --output data/serving/query_results.json
@@ -123,21 +123,39 @@ def top_states(limit=10, **filters):
     ]
 
 
-def top_companies_with_referral_delay(limit=10, **filters):
-    """Q6. Companies with the most complaints, with the median days from receipt to referral."""
+def top_companies_by_timeliness(limit=10, **filters):
+    """Q6. Companies with the most complaints, with their timely-response rate, average days from
+    receipt to referral, and the share of complaints referred on the day they were received.
+
+    Delay averages and same-day shares only count complaints that have a referral date.
+    """
+    has_delay = {"$ne": [{"$ifNull": ["$days_to_company", None]}, None]}
     return [
         build_match("date_received", **filters),
         {"$group": {
             "_id": "$company",
             "complaints": {"$sum": 1},
-            "median_days_to_company": {"$median": {"input": "$days_to_company", "method": "approximate"}},
             "timely_yes": {"$sum": {"$cond": [{"$eq": ["$timely_response", "Yes"]}, 1, 0]}},
             "timely_no": {"$sum": {"$cond": [{"$eq": ["$timely_response", "No"]}, 1, 0]}},
+            "avg_days_to_company": {"$avg": "$days_to_company"},
+            "with_referral_date": {"$sum": {"$cond": [has_delay, 1, 0]}},
+            "referred_same_day": {"$sum": {"$cond": [
+                {"$and": [has_delay, {"$eq": ["$days_to_company", 0]}]}, 1, 0]}},
         }},
         {"$sort": {"complaints": -1, "_id": 1}},
         {"$limit": limit},
-        {"$project": {"_id": 0, "company": "$_id", "complaints": 1, "median_days_to_company": 1,
-                      "timely_yes": 1, "timely_no": 1}},
+        {"$project": {
+            "_id": 0, "company": "$_id", "complaints": 1, "timely_yes": 1, "timely_no": 1,
+            "timely_rate": {"$cond": [
+                {"$gt": [{"$add": ["$timely_yes", "$timely_no"]}, 0]},
+                {"$round": [{"$divide": ["$timely_yes", {"$add": ["$timely_yes", "$timely_no"]}]}, 4]},
+                None]},
+            "avg_days_to_company": {"$round": ["$avg_days_to_company", 2]},
+            "same_day_referral_share": {"$cond": [
+                {"$gt": ["$with_referral_date", 0]},
+                {"$round": [{"$divide": ["$referred_same_day", "$with_referral_date"]}, 4]},
+                None]},
+        }},
     ]
 
 
@@ -147,7 +165,7 @@ QUERIES = {
     "q3_response_mix_by_loan_type": (STATS, response_mix_by_loan_type),
     "q4_timely_rate_by_loan_type": (STATS, timely_rate_by_loan_type),
     "q5_top_states": (STATS, top_states),
-    "q6_top_companies_with_referral_delay": (COMPLAINTS, top_companies_with_referral_delay),
+    "q6_top_companies_by_timeliness": (COMPLAINTS, top_companies_by_timeliness),
 }
 
 

@@ -205,8 +205,13 @@ class MongoServingTests(unittest.TestCase):
         self.assertEqual({r["state"]: r["complaints"] for r in states}, {"CA": 1, "NY": 1})
         issues = run_query(self.db, "q2_issue_mix_by_loan_type", loan_types=["Private"])
         self.assertAlmostEqual(sum(r["share"] for r in issues), 1.0)
-        companies = run_query(self.db, "q6_top_companies_with_referral_delay")
+        companies = run_query(self.db, "q6_top_companies_by_timeliness")
         self.assertEqual(companies[0]["company"], "Servicer A")
+        servicer = companies[0]
+        self.assertEqual(servicer["complaints"], 3)
+        self.assertEqual(servicer["timely_rate"], 0.5)          # 1 Yes, 1 No, 1 Other excluded
+        self.assertEqual(servicer["avg_days_to_company"], 3.0)  # (1 + 5) / 2; missing delay ignored
+        self.assertEqual(servicer["same_day_referral_share"], 0.0)
         self.assertEqual(freshness(self.db)["complaints_loaded"], 4)
 
     def test_empty_filter_selection_returns_no_rows(self):

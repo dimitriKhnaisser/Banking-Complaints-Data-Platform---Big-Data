@@ -17,7 +17,7 @@ from pathlib import Path
 
 from serving.config import COMPLAINTS, get_db
 from serving.indexes import ensure_complaint_indexes
-from serving.queries import build_match, top_companies_with_referral_delay
+from serving.queries import build_match, top_companies_by_timeliness
 
 BENCH = "bench_complaints"
 
@@ -51,8 +51,8 @@ def representative_queries(db):
         {"name": f"Issue '{issue}', last 12 months, by loan type",
          "pipeline": [build_match("date_received", date_from, date_to, issues=[issue]),
                       {"$group": {"_id": "$loan_type", "complaints": {"$sum": 1}}}, {"$sort": {"_id": 1}}]},
-        {"name": "Top companies with median referral delay, last 12 months (Q6)",
-         "pipeline": top_companies_with_referral_delay(date_from=date_from, date_to=date_to)},
+        {"name": "Top companies by timeliness, last 12 months (Q6)",
+         "pipeline": top_companies_by_timeliness(date_from=date_from, date_to=date_to)},
     ]
 
 
