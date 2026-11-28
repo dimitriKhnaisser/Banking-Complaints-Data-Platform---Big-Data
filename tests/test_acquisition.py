@@ -18,6 +18,7 @@ class FakeResponse:
     def __init__(self, payload=None, body=b"archive", status=200, json_error=None):
         self.status_code = status
         self.content = body
+        self.text = body.decode("utf-8", errors="replace")
         self._payload = payload or {}
         self._json_error = json_error
 
@@ -92,6 +93,11 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--start-date", result.stdout)
 
+    def test_incremental_api_entrypoint_delegates_to_uploading_runner(self):
+        with patch.object(run_incremental, "main") as runner_main:
+            incremental_api.main(["--end-date", "2026-11-20"])
+        runner_main.assert_called_once_with(["--end-date", "2026-11-20"])
+
     def test_incremental_runner_starts_from_saved_date_by_default(self):
         manifest = {
             "run_id": "test-run",
@@ -99,12 +105,16 @@ class AcquisitionTests(unittest.TestCase):
             "requested_date_min": "2026-11-20",
             "requested_date_max_inclusive": "2026-11-20",
         }
-        with patch.object(incremental_api, "load_high_water_mark", return_value=date(2026, 11, 20)), \
-                patch.object(incremental_api, "collect", return_value=(manifest, Path("run-dir"))) as collect, \
-                patch.object(upload_raw, "upload_incremental_run"), \
-                patch.object(incremental_api, "advance_high_water_mark", return_value=Path("state.json")), \
-                patch.object(upload_raw, "upload_high_water_mark"):
-            run_incremental.main(["--end-date", "2026-11-20"])
+        with tempfile.TemporaryDirectory() as temporary:
+            state_path = Path(temporary) / "high_water_mark.json"
+            with patch.object(incremental_api, "STATE_PATH", state_path), \
+                    patch.object(incremental_api, "load_high_water_mark", return_value=date(2026, 11, 20)), \
+                    patch.object(upload_raw, "download_high_water_mark"), \
+                    patch.object(incremental_api, "collect", return_value=(manifest, Path(temporary) / "run")) as collect, \
+                    patch.object(incremental_api, "build_high_water_mark", return_value={"high_water_mark": "2026-11-20"}), \
+                    patch.object(upload_raw, "upload_incremental_run"), \
+                    patch.object(upload_raw, "upload_high_water_mark"):
+                run_incremental.main(["--end-date", "2026-11-20"])
 
         self.assertEqual(collect.call_args.args[:3], (date(2026, 11, 20), date(2026, 11, 20), 0))
         self.assertEqual(collect.call_args.kwargs, {"advance_watermark": False})
@@ -112,15 +122,79 @@ class AcquisitionTests(unittest.TestCase):
     def test_incremental_runner_does_not_advance_checkpoint_when_upload_fails(self):
         manifest = {"run_id": "test-run", "ingest_date": "2026-11-20"}
         with patch.object(incremental_api, "load_high_water_mark", return_value=date(2026, 11, 20)), \
+                patch.object(upload_raw, "download_high_water_mark"), \
                 patch.object(incremental_api, "collect", return_value=(manifest, Path("run-dir"))), \
                 patch.object(upload_raw, "upload_incremental_run", side_effect=RuntimeError("upload failed")), \
-                patch.object(incremental_api, "advance_high_water_mark") as advance, \
                 patch.object(upload_raw, "upload_high_water_mark") as upload_state:
             with self.assertRaises(SystemExit):
                 run_incremental.main(["--end-date", "2026-11-20"])
 
-        advance.assert_not_called()
         upload_state.assert_not_called()
+
+    def test_incremental_runner_keeps_local_checkpoint_if_remote_checkpoint_upload_fails(self):
+        manifest = {"run_id": "test-run", "ingest_date": "2026-11-20"}
+        with tempfile.TemporaryDirectory() as temporary:
+            state_path = Path(temporary) / "high_water_mark.json"
+            old_state = '{"high_water_mark":"2026-11-20"}\n'
+            state_path.write_text(old_state, encoding="utf-8")
+            run_dir = Path(temporary) / "run"
+            with patch.object(incremental_api, "STATE_PATH", state_path), \
+                    patch.object(incremental_api, "load_high_water_mark", return_value=date(2026, 11, 20)), \
+                    patch.object(upload_raw, "download_high_water_mark"), \
+                    patch.object(incremental_api, "collect", return_value=(manifest, run_dir)), \
+                    patch.object(incremental_api, "build_high_water_mark", return_value={"high_water_mark": "2026-11-23"}), \
+                    patch.object(upload_raw, "upload_incremental_run"), \
+                    patch.object(upload_raw, "upload_high_water_mark", side_effect=RuntimeError("checkpoint upload failed")):
+                with self.assertRaises(SystemExit):
+                    run_incremental.main(["--end-date", "2026-11-23"])
+            self.assertEqual(state_path.read_text(encoding="utf-8"), old_state)
+            self.assertFalse((state_path.parent / "high_water_mark.candidate.json").exists())
+
+    def test_incremental_runner_uploads_failed_run_diagnostics_without_advancing_mark(self):
+        class CollectionFailure(RuntimeError):
+            pass
+
+        with tempfile.TemporaryDirectory() as temporary:
+            failure = CollectionFailure("request failed")
+            failure.run_dir = Path(temporary) / "run"
+            failure.run_id = "failed-run"
+            failure.ingest_date = "2026-11-20"
+            with patch.object(incremental_api, "load_high_water_mark", return_value=date(2026, 11, 20)), \
+                    patch.object(upload_raw, "download_high_water_mark"), \
+                    patch.object(incremental_api, "collect", side_effect=failure), \
+                    patch.object(upload_raw, "upload_incremental_run") as upload_failed, \
+                    patch.object(upload_raw, "upload_high_water_mark") as upload_state:
+                with self.assertRaises(SystemExit):
+                    run_incremental.main(["--end-date", "2026-11-20"])
+            upload_failed.assert_called_once_with("2026-11-20", "failed-run")
+            upload_state.assert_not_called()
+
+    def test_download_high_water_mark_restores_valid_remote_state(self):
+        class CheckpointS3:
+            def download_file(self, _bucket, _key, filename):
+                Path(filename).write_text('{"high_water_mark":"2026-11-23"}', encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "api" / "high_water_mark.json"
+            with patch.object(upload_raw, "get_client", return_value=CheckpointS3()):
+                self.assertTrue(upload_raw.download_high_water_mark(path))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["high_water_mark"], "2026-11-23")
+
+    def test_missing_remote_checkpoint_leaves_existing_local_state_unchanged(self):
+        class MissingCheckpointS3:
+            def download_file(self, *_args):
+                raise ClientError(
+                    {"Error": {"Code": "NoSuchKey"}, "ResponseMetadata": {"HTTPStatusCode": 404}},
+                    "GetObject",
+                )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "api" / "high_water_mark.json"
+            path.parent.mkdir(parents=True)
+            path.write_text('{"high_water_mark":"2026-11-20"}', encoding="utf-8")
+            with patch.object(upload_raw, "get_client", return_value=MissingCheckpointS3()):
+                self.assertFalse(upload_raw.download_high_water_mark(path))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["high_water_mark"], "2026-11-20")
 
     def test_historical_download_is_streamed_and_records_metadata(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -180,7 +254,7 @@ class AcquisitionTests(unittest.TestCase):
         session = FakeSession([FakeResponse(first, body=b'{"page":1}'), FakeResponse(second, body=b'{"page":2}')])
         with tempfile.TemporaryDirectory() as temporary:
             manifest, run_dir = incremental_api.collect(date(2026, 11, 1), date(2026, 11, 2), session=session,
-                                                        root=Path(temporary))
+                                                        root=Path(temporary), advance_watermark=True)
             self.assertEqual(manifest["record_count"], 3)
             self.assertEqual(manifest["page_count"], 2)
             self.assertEqual((run_dir / "response_00002.json").read_bytes(), b'{"page":2}')
@@ -192,6 +266,59 @@ class AcquisitionTests(unittest.TestCase):
             self.assertEqual(state["last_requested_date_max_inclusive"], "2026-11-02")
             second_request_params = session.calls[1][1]["params"]
             self.assertEqual(second_request_params["search_after"], "cursor_2")
+
+    def test_incremental_caps_fr_after_ten_thousand_and_keeps_cursor_paging(self):
+        total = 11_001
+        responses = []
+        session = FakeSession([])
+        for page_num in range(1, 13):
+            first_id = (page_num - 1) * 1000 + 1
+            count = 1000 if page_num < 12 else 1
+            hits = [
+                {"_source": {"complaint_id": first_id + offset},
+                 "sort": [first_id + offset, str(first_id + offset)]}
+                for offset in range(count)
+            ]
+            session.responses.append(FakeResponse(payload(hits, total)))
+
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest, _ = incremental_api.collect(
+                date(2026, 11, 20), date(2026, 11, 20), page_size=1000,
+                session=session, root=Path(temporary), advance_watermark=False,
+            )
+
+        self.assertEqual(manifest["record_count"], total)
+        self.assertEqual(manifest["page_count"], 12)
+        # Inspect the request trace stored in the completed manifest.
+        params = [page["request_params"] for page in manifest["pages"]]
+        self.assertEqual(params[11]["frm"], 10_000)
+        self.assertEqual(params[11]["page"], 12)
+        self.assertIn("search_after", params[11])
+        self.assertTrue(all(page["frm"] <= 10_000 for page in params))
+
+    def test_failed_incremental_writes_failure_manifest_without_checkpoint(self):
+        first_page = payload(
+            [{"_source": {"complaint_id": 1}, "sort": [1, "one"]},
+             {"_source": {"complaint_id": 2}, "sort": [2, "two"]}],
+            3,
+        )
+        session = FakeSession([
+            FakeResponse(first_page, body=b'{"page":1}'),
+            FakeResponse(body=b"bad request detail", status=400),
+        ])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with self.assertRaisesRegex(RuntimeError, "bad request detail") as caught:
+                incremental_api.collect(
+                    date(2026, 11, 20), date(2026, 11, 20), session=session,
+                    root=root, advance_watermark=False,
+                )
+            failed_manifest = json.loads((caught.exception.run_dir / "manifest.json").read_text())
+            self.assertEqual(failed_manifest["outcome"], "failed")
+            self.assertEqual(failed_manifest["page_count"], 2)
+            self.assertEqual(failed_manifest["pages"][0]["file"], "response_00001.json")
+            self.assertEqual(failed_manifest["pages"][1]["http_status"], 400)
+            self.assertFalse((root / "high_water_mark.json").exists())
 
     def test_incremental_retries_temporary_http_error(self):
         session = FakeSession([FakeResponse(status=503), FakeResponse(payload=payload([], 0), body=b'{"empty":true}')])
@@ -231,6 +358,7 @@ class AcquisitionTests(unittest.TestCase):
             self.assertTrue((first_dir / "response_00001.json").is_file())
             self.assertNotEqual(first_manifest["run_id"], second_manifest["run_id"])
             self.assertNotEqual(first_dir, second_dir)
+            self.assertFalse((root / "high_water_mark.json").exists())
 
     def test_small_api_fixture_is_parseable(self):
         fixture = Path(__file__).parent / "fixtures" / "sample_api_response.json"

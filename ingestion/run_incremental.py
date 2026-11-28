@@ -1,5 +1,6 @@
 """Collect one incremental window, upload it, then publish the high-water mark."""
 import argparse
+import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
@@ -22,6 +23,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         end_date = date.fromisoformat(args.end_date)
+        # Silo is the shared checkpoint source. Restore it before selecting the
+        # next date window; if it is unavailable, fail before calling CFPB.
+        upload_raw.download_high_water_mark()
         mark = incremental_api.load_high_water_mark()
         if args.start_date:
             start_date = date.fromisoformat(args.start_date)
@@ -30,19 +34,41 @@ def main(argv=None):
         else:
             raise ValueError("First run requires --start-date")
 
-        manifest, run_dir = incremental_api.collect(
-            start_date, end_date, args.overlap_days, args.page_size, advance_watermark=False
-        )
+        try:
+            manifest, run_dir = incremental_api.collect(
+                start_date, end_date, args.overlap_days, args.page_size, advance_watermark=False
+            )
+        except Exception as exc:
+            # Preserve the failure manifest and any raw pages in Silo, but never
+            # advance the checkpoint for an incomplete collection.
+            failure_dir = getattr(exc, "run_dir", None)
+            failed_run_id = getattr(exc, "run_id", None)
+            failed_ingest_date = getattr(exc, "ingest_date", None)
+            if failure_dir and failed_run_id and failed_ingest_date:
+                try:
+                    upload_raw.upload_incremental_run(failed_ingest_date, failed_run_id)
+                    print(f"Uploaded failed-run diagnostics for {failed_run_id}", file=sys.stderr)
+                except Exception as upload_error:
+                    print(f"Could not upload failed-run diagnostics: {upload_error}", file=sys.stderr)
+            raise
         print(f"Collected run {manifest['run_id']} to {run_dir}")
         # Publish the complete raw run first; only then mark its end date as successful.
         upload_raw.upload_incremental_run(manifest["ingest_date"], manifest["run_id"], force=args.force)
-        state_path = incremental_api.advance_high_water_mark(
+        state_path = incremental_api.STATE_PATH
+        candidate_path = state_path.with_name("high_water_mark.candidate.json")
+        candidate_state = incremental_api.build_high_water_mark(
             manifest, run_dir, args.overlap_days
         )
-        # This single state object is intentionally replaced after the immutable run upload.
-        upload_raw.upload_high_water_mark(force=True)
+        try:
+            incremental_api.write_json_atomic(candidate_path, candidate_state)
+            # Publish shared state before replacing local state. If this upload
+            # fails, the local checkpoint remains unchanged and the run is safe to replay.
+            upload_raw.upload_high_water_mark(force=True, path=candidate_path)
+            os.replace(candidate_path, state_path)
+        finally:
+            candidate_path.unlink(missing_ok=True)
         print(f"Uploaded raw run and high-water mark ({state_path})")
-    except (ValueError, OSError, RuntimeError) as exc:
+    except Exception as exc:
         sys.exit(str(exc))
 
 

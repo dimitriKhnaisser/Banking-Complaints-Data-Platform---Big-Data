@@ -1,5 +1,4 @@
 """Collect a bounded CFPB API date window into immutable raw JSON pages."""
-import argparse
 import hashlib
 import json
 import os
@@ -17,6 +16,7 @@ ROOT = Path("data/raw/cfpb/api")
 STATE_PATH = ROOT / "high_water_mark.json"
 MAX_ATTEMPTS = 3
 MAX_FROM = 100_000
+MAX_REQUEST_FROM = 10_000
 DEFAULT_PAGE_SIZE = 1000
 MAX_PAGE_SIZE = 1000
 RETRYABLE_STATUS = {408, 425, 429, 500, 502, 503, 504}
@@ -39,7 +39,17 @@ def get_page(session, params):
             if attempt == MAX_ATTEMPTS:
                 break
         time.sleep(min(2 ** (attempt - 1), 8) + random.uniform(0, 0.25))
-    raise RuntimeError(f"API request failed after {attempt} attempt(s): {last_error}") from last_error
+    response = getattr(last_error, "response", None)
+    response_body = response.text.strip()[:1000] if response is not None else ""
+    details = f"; response body: {response_body}" if response_body else ""
+    error = RuntimeError(
+        f"API request failed after {attempt} attempt(s): {last_error}{details}"
+    )
+    error.attempt_count = attempt
+    error.http_status = getattr(response, "status_code", None)
+    error.response_body = response_body
+    error.request_params = dict(params)
+    raise error from last_error
 
 
 def extract_hits(payload):
@@ -78,7 +88,7 @@ def write_json_atomic(path: Path, value):
 
 
 def collect(start_date: date, end_date: date, overlap_days=0, page_size=1000, session=requests, root=ROOT,
-            advance_watermark=True):
+            advance_watermark=False):
     """Collect inclusive date bounds; state advances only after every page is saved."""
     if end_date < start_date:
         raise ValueError("end-date must be on or after start-date")
@@ -97,59 +107,109 @@ def collect(start_date: date, end_date: date, overlap_days=0, page_size=1000, se
     frm = 0
     total_expected = None
 
-    while True:
-        params = {
-            "date_received_min": start_date.isoformat(),
-            "date_received_max": (end_date + timedelta(days=1)).isoformat(),
-            "size": page_size,
-            "frm": frm,
-            "page": page_number,
-            "sort": "created_date_desc",
-            "no_aggs": "true",
-            "no_highlight": "true",
-        }
-        if cursor:
-            params["search_after"] = cursor
-        response, attempts = get_page(session, params)
-        body = response.content
-        page_path = run_dir / f"response_{page_number:05d}.json"
-        page_part = page_path.with_suffix(".json.part")
-        page_part.write_bytes(body)
-        os.replace(page_part, page_path)
-        # Preserve the exact response body before parsing or applying pagination logic.
-        payload = response.json()
-        hits, total = extract_hits(payload)
-        if total_expected is None:
-            total_expected = total
-            if total > MAX_FROM:
-                raise RuntimeError(
-                    f"API window contains {total} records, above the {MAX_FROM} offset limit; "
-                    "split the date window before collecting"
-                )
-        elif total != total_expected:
-            raise RuntimeError(f"API total changed while paging ({total_expected} to {total}); rerun this date window")
-        page_records.append({
-            "file": page_path.name,
-            "request_params": params,
-            "http_status": response.status_code,
-            "attempt_count": attempts,
-            "retry_count": attempts - 1,
-            "size_bytes": len(body),
-            "sha256": hashlib.sha256(body).hexdigest(),
-            "record_count": len(hits),
-        })
+    try:
+        while True:
+            params = {
+                "date_received_min": start_date.isoformat(),
+                "date_received_max": (end_date + timedelta(days=1)).isoformat(),
+                "size": page_size,
+                # CFPB's live endpoint currently validates frm <= 10000, even
+                # though the published schema allows 100000. Beyond that point,
+                # search_after carries the cursor; keep the request offset capped.
+                "frm": min(frm, MAX_REQUEST_FROM),
+                "page": page_number,
+                "sort": "created_date_desc",
+                "no_aggs": "true",
+                "no_highlight": "true",
+            }
+            if cursor:
+                params["search_after"] = cursor
+            try:
+                response, attempts = get_page(session, params)
+            except RuntimeError as exc:
+                page_records.append({
+                    "file": None,
+                    "request_params": params,
+                    "http_status": getattr(exc, "http_status", None),
+                    "attempt_count": getattr(exc, "attempt_count", MAX_ATTEMPTS),
+                    "retry_count": max(0, getattr(exc, "attempt_count", MAX_ATTEMPTS) - 1),
+                    "size_bytes": 0,
+                    "sha256": None,
+                    "record_count": 0,
+                    "error": str(exc),
+                })
+                raise
 
-        seen = sum(item["record_count"] for item in page_records)
-        if seen >= total or not hits:
-            break
-        if frm + page_size >= MAX_FROM:
-            raise RuntimeError("CFPB API offset limit reached before all results were retrieved; split the date range")
-        next_page = page_number + 1
-        cursor = next_cursor(payload, next_page)
-        if cursor is None:
-            raise RuntimeError(f"API omitted _meta.break_points[{next_page}]; refusing to advance an incomplete run")
-        page_number = next_page
-        frm += page_size
+            body = response.content
+            page_path = run_dir / f"response_{page_number:05d}.json"
+            page_part = page_path.with_suffix(".json.part")
+            page_part.write_bytes(body)
+            os.replace(page_part, page_path)
+            # Preserve each exact response before parsing or pagination logic.
+            page_entry = {
+                "file": page_path.name,
+                "request_params": params,
+                "http_status": response.status_code,
+                "attempt_count": attempts,
+                "retry_count": attempts - 1,
+                "size_bytes": len(body),
+                "sha256": hashlib.sha256(body).hexdigest(),
+                "record_count": None,
+            }
+            page_records.append(page_entry)
+            payload = response.json()
+            hits, total = extract_hits(payload)
+            page_entry["record_count"] = len(hits)
+            if total_expected is None:
+                total_expected = total
+                if total > MAX_FROM:
+                    raise RuntimeError(
+                        f"API window contains {total} records, above the {MAX_FROM} offset limit; "
+                        "split the date window before collecting"
+                    )
+            elif total != total_expected:
+                raise RuntimeError(f"API total changed while paging ({total_expected} to {total}); rerun this date window")
+
+            seen = sum(item["record_count"] or 0 for item in page_records)
+            if seen >= total or not hits:
+                break
+            if frm + page_size >= MAX_FROM:
+                raise RuntimeError("CFPB API offset limit reached before all results were retrieved; split the date range")
+            next_page = page_number + 1
+            cursor = next_cursor(payload, next_page)
+            if cursor is None:
+                raise RuntimeError(f"API omitted _meta.break_points[{next_page}]; refusing to advance an incomplete run")
+            page_number = next_page
+            frm += page_size
+    except Exception as exc:
+        completed_at = datetime.now(timezone.utc).isoformat()
+        failed_manifest = {
+            "run_id": run_id,
+            "source_url": API_URL,
+            "ingest_type": "incremental_api",
+            "ingest_date": started_at.date().isoformat(),
+            "requested_date_min": start_date.isoformat(),
+            "requested_date_max_inclusive": end_date.isoformat(),
+            "api_date_received_max_exclusive": (end_date + timedelta(days=1)).isoformat(),
+            "started_at_utc": started_at.isoformat(),
+            "completed_at_utc": completed_at,
+            "page_size": page_size,
+            "page_count": len(page_records),
+            "record_count": sum(item.get("record_count") or 0 for item in page_records),
+            "api_total": total_expected,
+            "pages": page_records,
+            "outcome": "failed",
+            "error": str(exc),
+        }
+        try:
+            write_json_atomic(run_dir / "manifest.json", failed_manifest)
+            exc.run_dir = run_dir
+            exc.run_id = run_id
+            exc.ingest_date = started_at.date().isoformat()
+            exc.failure_manifest = failed_manifest
+        except OSError as manifest_error:
+            print(f"Could not write failure manifest: {manifest_error}", file=sys.stderr)
+        raise
 
     completed_at = datetime.now(timezone.utc).isoformat()
     manifest = {
@@ -178,10 +238,16 @@ def collect(start_date: date, end_date: date, overlap_days=0, page_size=1000, se
 
 def advance_high_water_mark(manifest, run_dir, overlap_days=0, root=ROOT):
     state_path = root / "high_water_mark.json"
-    previous = load_high_water_mark(state_path)
+    write_json_atomic(state_path, build_high_water_mark(manifest, run_dir, overlap_days, root))
+    return state_path
+
+
+def build_high_water_mark(manifest, run_dir, overlap_days=0, root=ROOT):
+    """Build the next checkpoint without changing the local state file."""
+    previous = load_high_water_mark(root / "high_water_mark.json")
     end_date = date.fromisoformat(manifest["requested_date_max_inclusive"])
     new_mark = max(previous, end_date) if previous else end_date
-    write_json_atomic(state_path, {
+    return {
         "high_water_mark": new_mark.isoformat(),
         "last_api_call_date_utc": manifest["started_at_utc"][:10],
         "last_api_call_at_utc": manifest["started_at_utc"],
@@ -191,33 +257,17 @@ def advance_high_water_mark(manifest, run_dir, overlap_days=0, root=ROOT):
         "last_successful_run_id": manifest["run_id"],
         "last_successful_run_manifest": str((run_dir / "manifest.json").as_posix()),
         "overlap_days": overlap_days,
-    })
-    return state_path
+    }
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start-date", help="Inclusive YYYY-MM-DD; required for first run")
-    parser.add_argument("--end-date", default=datetime.now(timezone.utc).date().isoformat(), help="Inclusive YYYY-MM-DD (default: today UTC)")
-    parser.add_argument("--overlap-days", type=int, default=0,
-                        help="Replay this many days before previous high-water mark (default: 0; date boundary is inclusive)")
-    parser.add_argument("--page-size", type=int, default=DEFAULT_PAGE_SIZE)
-    args = parser.parse_args(argv)
-    try:
-        end_date = date.fromisoformat(args.end_date)
-        high_water = load_high_water_mark()
-        if args.start_date:
-            start_date = date.fromisoformat(args.start_date)
-        elif high_water:
-            start_date = high_water - timedelta(days=args.overlap_days)
-        else:
-            raise ValueError("First run requires --start-date")
-        manifest, run_dir = collect(start_date, end_date, args.overlap_days, args.page_size)
-    except (ValueError, OSError, RuntimeError, requests.RequestException) as exc:
-        sys.exit(str(exc))
-    print(f"Run {manifest['run_id']} saved to {run_dir}")
-    print(f"Records: {manifest['record_count']} in {manifest['page_count']} page(s)")
-    print(f"High-water mark: {manifest['requested_date_max_inclusive']}")
+    # Keep this legacy executable path safe: all runs go through the uploader,
+    # which publishes raw pages before committing the checkpoint.
+    if __package__:
+        from .run_incremental import main as runner_main
+    else:
+        from run_incremental import main as runner_main
+    return runner_main(argv)
 
 
 if __name__ == "__main__":
