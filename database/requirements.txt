@@ -1,0 +1,7 @@
+# Part 3 (MongoDB serving layer) dependencies.
+# Locally, install together with the root file:  pip install -r requirements.txt -r database/requirements.txt
+# The Part 3 Docker image installs only this file, so it repeats the two root pins it needs.
+pymongo==4.18.3
+pyarrow==25.0.1
+python-dotenv==1.2.4
+boto3==1.44.1
