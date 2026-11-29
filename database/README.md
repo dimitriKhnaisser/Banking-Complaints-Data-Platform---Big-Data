@@ -33,6 +33,7 @@ flowchart LR
 | `indexes.py` | Index definitions |
 | `queries.py` | Analysis and dashboard queries, filters, freshness |
 | `benchmark.py` | Before/after index measurement |
+| `export_evidence.py` | Writes the report evidence folder `docs/evidence/part3/` |
 | `config.py` | MongoDB and Silo connection settings from `.env` |
 | `requirements.txt` | Extra pinned dependencies (pymongo, pyarrow) |
 | `../tests/test_database.py` | Tests |
@@ -167,6 +168,13 @@ secondary indexes, runs four representative dashboard queries, creates the index
 queries again, records `executionStats` (plan, keys and documents examined, time) and the median
 wall time, then drops the copy. Results: `data/database/index_benchmark.md` and `.json`.
 
+## Evidence for the report
+
+`python -m database.export_evidence` (after a load and a benchmark run) writes `docs/evidence/part3/`:
+collections, indexes and validator; data dictionary; issue-group mapping with counts; sample
+documents; every load run; every query with its pipeline and first rows; full query results; and the
+index benchmark. This folder is committed, unlike `data/`, so the report's figures can be traced to it.
+
 ## Tests
 
 `python -m unittest discover -s tests -p test_database.py -v`
@@ -178,7 +186,7 @@ reconciliation, safe rerun, update and prune, unique-index rejection of a duplic
 schema-validator rejection, reconciliation failure, refusal of a failed quality report, aggregate
 correctness and refresh, every query's values, missing-value labels and filters, valid/negative/
 missing intervals, partial periods, company/sub-issue routing, identical results from both
-collections, the 2016-02 comparison start, stored quality summary, empty selections and index use.
+collections, the 2016-02 comparison start, stored quality summary, the evidence export, empty selections and index use.
 
 ## Configuration
 

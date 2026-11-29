@@ -1,0 +1,321 @@
+{
+  "complaint_from_historical_file": {
+    "_id": "33709513",
+    "complaint_id": "33709513",
+    "date_received": "2026-11-24T00:00:00+00:00",
+    "date_sent_to_company": "2026-11-24T00:00:00+00:00",
+    "year": 2026,
+    "month": 11,
+    "days_to_company": 0,
+    "loan_type": "Private",
+    "issue_group": "Credit reporting",
+    "product": "student loan",
+    "sub_product": "Private student loan",
+    "issue": "Incorrect information on your report",
+    "sub_issue": "Account information incorrect",
+    "company": "TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+    "state": "TX",
+    "zip_code": "76117",
+    "submitted_via": "Web",
+    "tags": null,
+    "consumer_consent_provided": null,
+    "company_response_to_consumer": "In progress",
+    "timely_response": "Yes",
+    "consumer_disputed": null,
+    "company_public_response": null,
+    "consumer_complaint_narrative": null,
+    "year_month": "2026-11",
+    "quality": {
+      "missing_date_sent_to_company": false,
+      "negative_referral_interval": false,
+      "suspicious_reason": null
+    },
+    "source_labels": {
+      "product": "Student loan",
+      "sub_product": "Private student loan",
+      "issue": "Incorrect information on your report",
+      "date_received": "2026-11-24",
+      "date_sent_to_company": "2026-11-24"
+    },
+    "lineage": {
+      "source_type": "historical",
+      "source_run_id": null,
+      "ingest_date": "2026-11-26",
+      "run_completed_at": null,
+      "source_file": "file:///C:/Users/User/big_data_project/data/raw/cfpb/full_load/ingest_date=2026-11-26/complaints.csv"
+    }
+  },
+  "complaint_from_api": {
+    "_id": "33265591",
+    "complaint_id": "33265591",
+    "date_received": "2026-11-19T00:00:00+00:00",
+    "date_sent_to_company": "2026-11-19T00:00:00+00:00",
+    "year": 2026,
+    "month": 11,
+    "days_to_company": 0,
+    "loan_type": "Private",
+    "issue_group": "Credit reporting",
+    "product": "student loan",
+    "sub_product": "Private student loan",
+    "issue": "Incorrect information on your report",
+    "sub_issue": "Account information incorrect",
+    "company": "TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+    "state": "CA",
+    "zip_code": "91344",
+    "submitted_via": "Web",
+    "tags": null,
+    "consumer_consent_provided": null,
+    "company_response_to_consumer": "In progress",
+    "timely_response": "Yes",
+    "consumer_disputed": null,
+    "company_public_response": null,
+    "consumer_complaint_narrative": null,
+    "year_month": "2026-11",
+    "quality": {
+      "missing_date_sent_to_company": false,
+      "negative_referral_interval": false,
+      "suspicious_reason": null
+    },
+    "source_labels": {
+      "product": "Student loan",
+      "sub_product": "Private student loan",
+      "issue": "Incorrect information on your report",
+      "date_received": "2026-11-19T17:20:04.000Z",
+      "date_sent_to_company": "2026-11-19T17:48:35.000Z"
+    },
+    "lineage": {
+      "source_type": "incremental_api",
+      "source_run_id": "20261128T172832Z-d89d704e",
+      "ingest_date": "2026-11-28",
+      "run_completed_at": "2026-11-28T17:29:53.668606+00:00",
+      "source_file": "file:///C:/Users/User/big_data_project/data/raw/cfpb/api/ingest_date=2026-11-28/run_id=20261128T172832Z-d89d704e/response_00011.json"
+    }
+  },
+  "aggregate_documents": [
+    {
+      "complaint_count": 35,
+      "days_valid_sum": 13,
+      "days_valid_n": 35,
+      "days_negative_n": 0,
+      "days_missing_n": 0,
+      "year_month": "2026-11",
+      "loan_type": "Federal",
+      "issue_group": "Dealing with lender or servicer",
+      "sub_product": "Federal student loan servicing",
+      "issue": "Dealing with your lender or servicer",
+      "state": "CA",
+      "submitted_via": "Web",
+      "company_response_to_consumer": "In progress",
+      "timely_response": "Yes",
+      "year": 2026,
+      "month_start": "2026-11-01T00:00:00+00:00"
+    },
+    {
+      "complaint_count": 24,
+      "days_valid_sum": 0,
+      "days_valid_n": 24,
+      "days_negative_n": 0,
+      "days_missing_n": 0,
+      "year_month": "2026-11",
+      "loan_type": "Federal",
+      "issue_group": "Dealing with lender or servicer",
+      "sub_product": "Federal student loan servicing",
+      "issue": "Dealing with your lender or servicer",
+      "state": "TX",
+      "submitted_via": "Web",
+      "company_response_to_consumer": "In progress",
+      "timely_response": "Yes",
+      "year": 2026,
+      "month_start": "2026-11-01T00:00:00+00:00"
+    },
+    {
+      "complaint_count": 20,
+      "days_valid_sum": 0,
+      "days_valid_n": 20,
+      "days_negative_n": 0,
+      "days_missing_n": 0,
+      "year_month": "2026-11",
+      "loan_type": "Federal",
+      "issue_group": "Dealing with lender or servicer",
+      "sub_product": "Federal student loan servicing",
+      "issue": "Dealing with your lender or servicer",
+      "state": "CA",
+      "submitted_via": "Web",
+      "company_response_to_consumer": "Closed with explanation",
+      "timely_response": "Yes",
+      "year": 2026,
+      "month_start": "2026-11-01T00:00:00+00:00"
+    }
+  ],
+  "latest_load_run": {
+    "_id": "20261128T202509Z-cc6051f2",
+    "run_id": "20261128T202509Z-cc6051f2",
+    "started_at": "2026-11-28T20:25:09.469000+00:00",
+    "finished_at": "2026-11-28T20:25:16.516000+00:00",
+    "serving_refresh_utc": "2026-11-28T20:25:16.516000+00:00",
+    "curated_dir": "data\\curated\\cfpb",
+    "source": "data\\curated\\cfpb",
+    "quality_report_generated_at_utc": "2026-11-28T18:25:05.510254+00:00",
+    "quality_status": "warning",
+    "latest_date_received": "2026-11-24",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 137169,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169,
+      "aggregate_documents": 46893
+    },
+    "spark_quality": {
+      "status": "warning",
+      "warnings": [
+        "suspicious_records_present"
+      ],
+      "failures": [],
+      "field_completeness": {
+        "date_received": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "product": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "sub_product": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "issue": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "sub_issue": {
+          "present": 131278,
+          "missing": 5891,
+          "completeness": 0.957052978442651
+        },
+        "company": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "state": {
+          "present": 135864,
+          "missing": 1305,
+          "completeness": 0.9904861885703038
+        },
+        "zip_code": {
+          "present": 137117,
+          "missing": 52,
+          "completeness": 0.9996209055982037
+        },
+        "tags": {
+          "present": 14037,
+          "missing": 123132,
+          "completeness": 0.10233361765413468
+        },
+        "consumer_consent_provided": {
+          "present": 0,
+          "missing": 137169,
+          "completeness": 0.0
+        },
+        "submitted_via": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "date_sent_to_company": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "company_response_to_consumer": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "timely_response": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        },
+        "consumer_disputed": {
+          "present": 0,
+          "missing": 137169,
+          "completeness": 0.0
+        },
+        "consumer_complaint_narrative": {
+          "present": 0,
+          "missing": 137169,
+          "completeness": 0.0
+        },
+        "company_public_response": {
+          "present": 25016,
+          "missing": 112153,
+          "completeness": 0.18237356837186244
+        },
+        "complaint_id": {
+          "present": 137169,
+          "missing": 0,
+          "completeness": 1.0
+        }
+      },
+      "date_validity": {
+        "missing_complaint_id_count": 0,
+        "invalid_complaint_id_count": 0,
+        "invalid_date_received_count": 0,
+        "missing_date_received_count": 0,
+        "invalid_date_sent_to_company_count": 0,
+        "missing_date_sent_to_company_count": 0,
+        "negative_referral_interval_count": 225
+      },
+      "freshness": {
+        "latest_date_received": "2026-11-24",
+        "lag_days": 4,
+        "latest_successful_ingestion_utc": "2026-11-28T17:29:53.668606+00:00",
+        "serving_refresh_utc": null
+      },
+      "reconciliation": {
+        "expected_input_count": 19671752,
+        "accounted_for_count": 19671752,
+        "matches": true
+      },
+      "thresholds": {
+        "failure": {
+          "maximum_rejected_rate": 0.05,
+          "retained_duplicate_ids": 0
+        },
+        "warning": {
+          "minimum_required_field_completeness": 0.8,
+          "maximum_freshness_lag_days": 7
+        }
+      }
+    },
+    "issue_grouping": {
+      "by_group": {
+        "Credit reporting": 13652,
+        "Dealing with lender or servicer": 89480,
+        "Repayment difficulty": 30837,
+        "Other": 424,
+        "Getting a loan": 2776
+      },
+      "unmapped_issues": []
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  }
+}

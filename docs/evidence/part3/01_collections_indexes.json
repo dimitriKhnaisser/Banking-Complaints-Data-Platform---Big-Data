@@ -1,0 +1,242 @@
+{
+  "complaints": {
+    "documents": 137169,
+    "indexes": [
+      {
+        "name": "_id_",
+        "keys": {
+          "_id": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "uniq_complaint_id",
+        "keys": {
+          "complaint_id": 1
+        },
+        "unique": true
+      },
+      {
+        "name": "date_received",
+        "keys": {
+          "date_received": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "loan_type_date",
+        "keys": {
+          "loan_type": 1,
+          "date_received": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "state_date",
+        "keys": {
+          "state": 1,
+          "date_received": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "issue_date",
+        "keys": {
+          "issue": 1,
+          "date_received": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "company_date",
+        "keys": {
+          "company": 1,
+          "date_received": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "issue_group_date",
+        "keys": {
+          "issue_group": 1,
+          "date_received": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "channel_date",
+        "keys": {
+          "submitted_via": 1,
+          "date_received": 1
+        },
+        "unique": false
+      }
+    ],
+    "validator": {
+      "$jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "complaint_id",
+          "date_received",
+          "product",
+          "loan_type",
+          "issue_group",
+          "year",
+          "month",
+          "year_month"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "string"
+          },
+          "complaint_id": {
+            "bsonType": "string"
+          },
+          "date_received": {
+            "bsonType": "date"
+          },
+          "date_sent_to_company": {
+            "bsonType": [
+              "date",
+              "null"
+            ]
+          },
+          "product": {
+            "bsonType": "string"
+          },
+          "loan_type": {
+            "enum": [
+              "Federal",
+              "Private",
+              "Unspecified"
+            ]
+          },
+          "issue_group": {
+            "enum": [
+              "Dealing with lender or servicer",
+              "Repayment difficulty",
+              "Getting a loan",
+              "Credit reporting",
+              "Other"
+            ]
+          },
+          "year": {
+            "bsonType": "int"
+          },
+          "month": {
+            "bsonType": "int",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "year_month": {
+            "bsonType": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$"
+          },
+          "days_to_company": {
+            "bsonType": [
+              "int",
+              "long",
+              "null"
+            ]
+          },
+          "timely_response": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "validation_level": "moderate"
+  },
+  "complaint_stats_monthly": {
+    "documents": 46893,
+    "indexes": [
+      {
+        "name": "_id_",
+        "keys": {
+          "_id": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "month_start",
+        "keys": {
+          "month_start": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "loan_type_month",
+        "keys": {
+          "loan_type": 1,
+          "month_start": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "state_month",
+        "keys": {
+          "state": 1,
+          "month_start": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "issue_month",
+        "keys": {
+          "issue": 1,
+          "month_start": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "issue_group_month",
+        "keys": {
+          "issue_group": 1,
+          "month_start": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "channel_month",
+        "keys": {
+          "submitted_via": 1,
+          "month_start": 1
+        },
+        "unique": false
+      }
+    ],
+    "validator": null,
+    "validation_level": null
+  },
+  "load_runs": {
+    "documents": 6,
+    "indexes": [
+      {
+        "name": "_id_",
+        "keys": {
+          "_id": 1
+        },
+        "unique": false
+      },
+      {
+        "name": "finished_at_desc",
+        "keys": {
+          "finished_at": -1
+        },
+        "unique": false
+      }
+    ],
+    "validator": null,
+    "validation_level": null
+  }
+}

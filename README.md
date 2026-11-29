@@ -61,3 +61,26 @@ See [the acquisition implementation guide](docs/acquisition/ACQUISITION_IMPLEMEN
 Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. To run it in Docker and publish a versioned copy to Silo, start Docker Desktop and run `docker compose up -d minio` followed by `docker compose --profile processing run --rm processing`. See [the processing guide](processing/README.md) for prerequisites, inspecting results in Silo, a small demo, and filter options.
 
 For a complete Windows walkthrough of a fresh environment, ingestion, processing and verification, see [the Parts 1 and 2 setup guide](docs/PART_1_AND_2_SETUP_GUIDE.md).
+
+## MongoDB serving layer (Part 3)
+
+Part 3 loads Part 2's curated student-loan complaints into MongoDB and serves them to the analysis and the dashboard. It creates a curated complaint collection (`complaints`, one document per Complaint ID), a dashboard aggregate collection (`complaint_stats_monthly`) and a run log (`load_runs`); creates indexes for the dashboard filters; provides the option 8 aggregation queries (federal vs private student loans); and measures query execution before and after indexing. The code is in `database/`.
+
+The loader reads the latest run Part 2 published to Silo (`raw/cfpb/processing/run_id=.../`) or Part 2's local output folder. It stops if Part 2's quality report has status `fail`, upserts by Complaint ID so reruns never create duplicates, removes complaints that are no longer in the curated snapshot, rebuilds the aggregates, and checks that MongoDB holds exactly Part 2's `retained_count`. Each run is recorded in `load_runs` with its counts, checks and the serving refresh time used by the dashboard's freshness indicator.
+
+Two team decisions are applied in this layer: federal-vs-private comparisons start in February 2016 (CFPB published no federal student-loan complaints before then), and `issue_group` merges issue labels that CFPB renamed over time while keeping the original labels.
+
+```bat
+python -m pip install -r database/requirements.txt
+python -m database.load --source silo
+python -m database.load --curated data/curated/cfpb
+python -m database.queries
+python -m database.benchmark --repeat 5
+python -m database.export_evidence
+python -m unittest discover -s tests -p test_database.py -v
+```
+
+Use `--source silo` after Part 2 has run with `--publish`, or `--curated` to load Part 2's local output. MongoDB tests need `docker compose up -d mongodb`.
+
+See [the database guide](database/README.md) for the collections, schema, data types, indexes and queries; [the Part 3 operating and verification guide](docs/PART_3_DATABASE_GUIDE.md) for step-by-step checks of Parts 1–3 together, recovery and troubleshooting; and [the Part 3 evidence folder](docs/evidence/part3/README.md) for the recorded load runs, query results, index measurements and sample documents.
+

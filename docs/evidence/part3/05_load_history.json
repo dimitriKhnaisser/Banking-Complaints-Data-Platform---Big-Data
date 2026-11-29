@@ -1,0 +1,158 @@
+[
+  {
+    "run_id": "20261128T141731Z-3a39372b",
+    "started_at": "2026-11-28T14:17:31.442000+00:00",
+    "finished_at": "2026-11-28T14:17:41.995000+00:00",
+    "quality_status": "warning",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 137169,
+      "updated": 0,
+      "unchanged": 0,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  },
+  {
+    "run_id": "20261128T141754Z-eb3e1970",
+    "started_at": "2026-11-28T14:17:54.129000+00:00",
+    "finished_at": "2026-11-28T14:18:00.412000+00:00",
+    "quality_status": "warning",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 137169,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  },
+  {
+    "run_id": "20261128T143641Z-d7f3d340",
+    "started_at": "2026-11-28T14:36:41.325000+00:00",
+    "finished_at": "2026-11-28T14:36:47.505000+00:00",
+    "quality_status": "warning",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 137169,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  },
+  {
+    "run_id": "20261128T185356Z-b02bb0f0",
+    "started_at": "2026-11-28T18:53:56.911000+00:00",
+    "finished_at": "2026-11-28T18:54:10.363000+00:00",
+    "source": "data\\curated\\cfpb",
+    "quality_status": "warning",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 0,
+      "updated": 137169,
+      "unchanged": 0,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169,
+      "aggregate_documents": 46893
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  },
+  {
+    "run_id": "20261128T185448Z-995e5ccb",
+    "started_at": "2026-11-28T18:54:48.174000+00:00",
+    "finished_at": "2026-11-28T18:54:57.260000+00:00",
+    "source": "data\\curated\\cfpb",
+    "quality_status": "warning",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 137169,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169,
+      "aggregate_documents": 46893
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  },
+  {
+    "run_id": "20261128T202509Z-cc6051f2",
+    "started_at": "2026-11-28T20:25:09.469000+00:00",
+    "finished_at": "2026-11-28T20:25:16.516000+00:00",
+    "source": "data\\curated\\cfpb",
+    "quality_status": "warning",
+    "counts": {
+      "spark_retained_count": 137169,
+      "rows_read": 137169,
+      "duplicate_ids_in_input": 0,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 137169,
+      "pruned": 0,
+      "mongodb_count": 137169,
+      "aggregate_total": 137169,
+      "aggregate_documents": 46893
+    },
+    "pruning": true,
+    "checks": {
+      "spark_retained_equals_rows_read": true,
+      "no_duplicate_ids_in_curated_input": true,
+      "mongodb_count_equals_curated_ids": true,
+      "aggregate_total_equals_mongodb_count": true
+    },
+    "status": "pass"
+  }
+]

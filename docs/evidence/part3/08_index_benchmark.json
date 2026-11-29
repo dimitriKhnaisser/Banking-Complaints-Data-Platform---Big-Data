@@ -1,0 +1,257 @@
+{
+  "documents": 137169,
+  "repeat": 5,
+  "queries": [
+    {
+      "query": "Federal complaints in the last 12 months (count)",
+      "before": {
+        "execution_time_ms": 49,
+        "docs_examined": 137169,
+        "keys_examined": 0,
+        "plan_stages": [
+          "COLLSCAN"
+        ],
+        "indexes_used": [],
+        "scan": "COLLSCAN",
+        "median_wall_ms": 52.6,
+        "result_rows": 1,
+        "result_preview": [
+          {
+            "complaints": 17026
+          }
+        ]
+      },
+      "after": {
+        "execution_time_ms": 3,
+        "docs_examined": 0,
+        "keys_examined": 17027,
+        "plan_stages": [
+          "COUNT_SCAN"
+        ],
+        "indexes_used": [
+          "loan_type_date"
+        ],
+        "scan": "COUNT_SCAN (index only)",
+        "median_wall_ms": 4.47,
+        "result_rows": 1,
+        "result_preview": [
+          {
+            "complaints": 17026
+          }
+        ]
+      },
+      "same_result": true
+    },
+    {
+      "query": "Complaints in state CA, last 12 months, by month",
+      "before": {
+        "execution_time_ms": 49,
+        "docs_examined": 137169,
+        "keys_examined": 0,
+        "plan_stages": [
+          "COLLSCAN",
+          "PROJECTION_SIMPLE"
+        ],
+        "indexes_used": [],
+        "scan": "COLLSCAN",
+        "median_wall_ms": 49.62,
+        "result_rows": 13,
+        "result_preview": [
+          {
+            "_id": "2025-11",
+            "complaints": 119
+          },
+          {
+            "_id": "2025-12",
+            "complaints": 177
+          },
+          {
+            "_id": "2026-01",
+            "complaints": 208
+          }
+        ]
+      },
+      "after": {
+        "execution_time_ms": 2,
+        "docs_examined": 2058,
+        "keys_examined": 2058,
+        "plan_stages": [
+          "FETCH",
+          "IXSCAN",
+          "PROJECTION_SIMPLE"
+        ],
+        "indexes_used": [
+          "state_date"
+        ],
+        "scan": "IXSCAN",
+        "median_wall_ms": 3.75,
+        "result_rows": 13,
+        "result_preview": [
+          {
+            "_id": "2025-11",
+            "complaints": 119
+          },
+          {
+            "_id": "2025-12",
+            "complaints": 177
+          },
+          {
+            "_id": "2026-01",
+            "complaints": 208
+          }
+        ]
+      },
+      "same_result": true
+    },
+    {
+      "query": "Issue 'Dealing with your lender or servicer', last 12 months, by loan type",
+      "before": {
+        "execution_time_ms": 52,
+        "docs_examined": 137169,
+        "keys_examined": 0,
+        "plan_stages": [
+          "COLLSCAN",
+          "PROJECTION_SIMPLE"
+        ],
+        "indexes_used": [],
+        "scan": "COLLSCAN",
+        "median_wall_ms": 54.5,
+        "result_rows": 2,
+        "result_preview": [
+          {
+            "_id": "Federal",
+            "complaints": 9984
+          },
+          {
+            "_id": "Private",
+            "complaints": 2184
+          }
+        ]
+      },
+      "after": {
+        "execution_time_ms": 12,
+        "docs_examined": 12168,
+        "keys_examined": 12168,
+        "plan_stages": [
+          "FETCH",
+          "IXSCAN",
+          "PROJECTION_SIMPLE"
+        ],
+        "indexes_used": [
+          "issue_date"
+        ],
+        "scan": "IXSCAN",
+        "median_wall_ms": 13.36,
+        "result_rows": 2,
+        "result_preview": [
+          {
+            "_id": "Federal",
+            "complaints": 9984
+          },
+          {
+            "_id": "Private",
+            "complaints": 2184
+          }
+        ]
+      },
+      "same_result": true
+    },
+    {
+      "query": "Companies by volume with timely rate, last 12 months (Q8)",
+      "before": {
+        "execution_time_ms": 61,
+        "docs_examined": 137169,
+        "keys_examined": 0,
+        "plan_stages": [
+          "COLLSCAN",
+          "PROJECTION_SIMPLE"
+        ],
+        "indexes_used": [],
+        "scan": "COLLSCAN",
+        "median_wall_ms": 59.85,
+        "result_rows": 10,
+        "result_preview": [
+          {
+            "complaints": 7675,
+            "federal": 6756,
+            "private": 919,
+            "timely_yes": 2720,
+            "timely_no": 4955,
+            "company": "MOHELA",
+            "timely_rate": 0.3544,
+            "avg_days_to_company": 1.35
+          },
+          {
+            "complaints": 3785,
+            "federal": 3370,
+            "private": 415,
+            "timely_yes": 3779,
+            "timely_no": 6,
+            "company": "Nelnet, Inc.",
+            "timely_rate": 0.9984,
+            "avg_days_to_company": 1.09
+          },
+          {
+            "complaints": 2546,
+            "federal": 2467,
+            "private": 79,
+            "timely_yes": 2546,
+            "timely_no": 0,
+            "company": "Maximus Federal Services, Inc.",
+            "timely_rate": 1.0,
+            "avg_days_to_company": 5.63
+          }
+        ]
+      },
+      "after": {
+        "execution_time_ms": 33,
+        "docs_examined": 21152,
+        "keys_examined": 21152,
+        "plan_stages": [
+          "FETCH",
+          "IXSCAN",
+          "PROJECTION_SIMPLE"
+        ],
+        "indexes_used": [
+          "date_received"
+        ],
+        "scan": "IXSCAN",
+        "median_wall_ms": 34.02,
+        "result_rows": 10,
+        "result_preview": [
+          {
+            "complaints": 7675,
+            "federal": 6756,
+            "private": 919,
+            "timely_yes": 2720,
+            "timely_no": 4955,
+            "company": "MOHELA",
+            "timely_rate": 0.3544,
+            "avg_days_to_company": 1.35
+          },
+          {
+            "complaints": 3785,
+            "federal": 3370,
+            "private": 415,
+            "timely_yes": 3779,
+            "timely_no": 6,
+            "company": "Nelnet, Inc.",
+            "timely_rate": 0.9984,
+            "avg_days_to_company": 1.09
+          },
+          {
+            "complaints": 2546,
+            "federal": 2467,
+            "private": 79,
+            "timely_yes": 2546,
+            "timely_no": 0,
+            "company": "Maximus Federal Services, Inc.",
+            "timely_rate": 1.0,
+            "avg_days_to_company": 5.63
+          }
+        ]
+      },
+      "same_result": true
+    }
+  ]
+}

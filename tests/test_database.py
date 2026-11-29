@@ -391,6 +391,28 @@ class MongoServingTests(unittest.TestCase):
         self.assertEqual(sum(r["complaints"] for r in explicit), 5)
         self.assertEqual(self.db[COMPLAINTS].count_documents({}), 5)  # nothing is deleted
 
+    def test_evidence_export_writes_all_artefacts(self):
+        from database.export_evidence import export
+        self._load(self.rows)
+        self._load(self.rows)
+        with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as runs:
+            (Path(runs) / "index_benchmark.md").write_text("# benchmark\n", encoding="utf-8")
+            folder, copied = export(self.db, out, runs)
+            names = sorted(path.name for path in Path(folder).iterdir())
+            self.assertEqual(names, ["01_collections_indexes.json", "02_data_dictionary.md",
+                                     "03_issue_group_mapping.md", "04_sample_documents.json",
+                                     "05_load_history.json", "06_query_examples.md", "07_query_results.json",
+                                     "08_index_benchmark.md", "README.md"])
+            collections = json.loads((Path(folder) / "01_collections_indexes.json").read_text(encoding="utf-8"))
+            self.assertEqual(collections[COMPLAINTS]["documents"], 4)
+            self.assertIn("uniq_complaint_id", [index["name"] for index in collections[COMPLAINTS]["indexes"]])
+            self.assertIsNotNone(collections[COMPLAINTS]["validator"])
+            history = json.loads((Path(folder) / "05_load_history.json").read_text(encoding="utf-8"))
+            self.assertEqual([run["counts"]["inserted"] for run in history], [4, 0])
+            readme = (Path(folder) / "README.md").read_text(encoding="utf-8")
+            self.assertIn("reruns with 0 inserted and 0 updated | 2 / 1", readme)
+            self.assertIn('"$date"', (Path(folder) / "06_query_examples.md").read_text(encoding="utf-8"))
+
     def test_empty_filter_selection_returns_no_rows(self):
         from database.queries import run_query
         self._load(self.rows)

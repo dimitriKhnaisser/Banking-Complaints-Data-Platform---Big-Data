@@ -1,0 +1,4187 @@
+{
+  "generated_at_utc": "2026-11-29T15:26:42.323598+00:00",
+  "freshness": {
+    "first_date_received": "2012-03-01T00:00:00+00:00",
+    "latest_date_received": "2026-11-24T00:00:00+00:00",
+    "serving_refresh_utc": "2026-11-28T20:25:16.516000+00:00",
+    "last_load_run_id": "20261128T202509Z-cc6051f2",
+    "last_load_source": "data\\curated\\cfpb",
+    "complaints_loaded": 137169,
+    "spark_quality_status": "warning",
+    "spark_warnings": [
+      "suspicious_records_present"
+    ],
+    "latest_successful_ingestion_utc": "2026-11-28T17:29:53.668606+00:00",
+    "field_completeness": {
+      "date_received": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "product": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "sub_product": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "issue": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "sub_issue": {
+        "present": 131278,
+        "missing": 5891,
+        "completeness": 0.957052978442651
+      },
+      "company": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "state": {
+        "present": 135864,
+        "missing": 1305,
+        "completeness": 0.9904861885703038
+      },
+      "zip_code": {
+        "present": 137117,
+        "missing": 52,
+        "completeness": 0.9996209055982037
+      },
+      "tags": {
+        "present": 14037,
+        "missing": 123132,
+        "completeness": 0.10233361765413468
+      },
+      "consumer_consent_provided": {
+        "present": 0,
+        "missing": 137169,
+        "completeness": 0.0
+      },
+      "submitted_via": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "date_sent_to_company": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "company_response_to_consumer": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "timely_response": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "consumer_disputed": {
+        "present": 0,
+        "missing": 137169,
+        "completeness": 0.0
+      },
+      "consumer_complaint_narrative": {
+        "present": 0,
+        "missing": 137169,
+        "completeness": 0.0
+      },
+      "company_public_response": {
+        "present": 25016,
+        "missing": 112153,
+        "completeness": 0.18237356837186244
+      },
+      "complaint_id": {
+        "present": 137169,
+        "missing": 0,
+        "completeness": 1.0
+      }
+    }
+  },
+  "q1_monthly_volume_by_loan_type": [
+    {
+      "complaints": 37,
+      "year_month": "2016-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 339,
+      "year_month": "2016-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 455,
+      "year_month": "2016-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 362,
+      "year_month": "2016-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 495,
+      "year_month": "2016-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 431,
+      "year_month": "2016-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 404,
+      "year_month": "2016-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 306,
+      "year_month": "2016-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 322,
+      "year_month": "2016-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 315,
+      "year_month": "2016-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 387,
+      "year_month": "2016-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 306,
+      "year_month": "2016-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 430,
+      "year_month": "2016-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 338,
+      "year_month": "2016-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 466,
+      "year_month": "2016-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 385,
+      "year_month": "2016-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 410,
+      "year_month": "2016-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 335,
+      "year_month": "2016-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 360,
+      "year_month": "2016-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 321,
+      "year_month": "2016-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 301,
+      "year_month": "2016-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 245,
+      "year_month": "2016-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 3084,
+      "year_month": "2017-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 1661,
+      "year_month": "2017-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1278,
+      "year_month": "2017-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 912,
+      "year_month": "2017-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1083,
+      "year_month": "2017-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 638,
+      "year_month": "2017-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 890,
+      "year_month": "2017-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 551,
+      "year_month": "2017-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 591,
+      "year_month": "2017-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 433,
+      "year_month": "2017-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 524,
+      "year_month": "2017-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 367,
+      "year_month": "2017-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 626,
+      "year_month": "2017-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 403,
+      "year_month": "2017-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 623,
+      "year_month": "2017-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 395,
+      "year_month": "2017-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 561,
+      "year_month": "2017-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 304,
+      "year_month": "2017-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 527,
+      "year_month": "2017-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 352,
+      "year_month": "2017-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 436,
+      "year_month": "2017-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 271,
+      "year_month": "2017-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 413,
+      "year_month": "2017-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 238,
+      "year_month": "2017-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 573,
+      "year_month": "2018-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 321,
+      "year_month": "2018-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 466,
+      "year_month": "2018-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 272,
+      "year_month": "2018-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 530,
+      "year_month": "2018-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 309,
+      "year_month": "2018-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 521,
+      "year_month": "2018-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 306,
+      "year_month": "2018-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 449,
+      "year_month": "2018-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 284,
+      "year_month": "2018-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 410,
+      "year_month": "2018-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 254,
+      "year_month": "2018-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 535,
+      "year_month": "2018-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 286,
+      "year_month": "2018-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 487,
+      "year_month": "2018-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 245,
+      "year_month": "2018-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 401,
+      "year_month": "2018-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 252,
+      "year_month": "2018-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 453,
+      "year_month": "2018-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 214,
+      "year_month": "2018-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 394,
+      "year_month": "2018-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 176,
+      "year_month": "2018-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 413,
+      "year_month": "2018-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 218,
+      "year_month": "2018-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 502,
+      "year_month": "2019-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 257,
+      "year_month": "2019-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 503,
+      "year_month": "2019-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 224,
+      "year_month": "2019-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 541,
+      "year_month": "2019-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 255,
+      "year_month": "2019-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 467,
+      "year_month": "2019-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 238,
+      "year_month": "2019-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 405,
+      "year_month": "2019-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 174,
+      "year_month": "2019-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 358,
+      "year_month": "2019-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 175,
+      "year_month": "2019-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 410,
+      "year_month": "2019-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 177,
+      "year_month": "2019-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 356,
+      "year_month": "2019-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 167,
+      "year_month": "2019-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 331,
+      "year_month": "2019-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 138,
+      "year_month": "2019-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 420,
+      "year_month": "2019-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 202,
+      "year_month": "2019-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 353,
+      "year_month": "2019-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 137,
+      "year_month": "2019-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 290,
+      "year_month": "2019-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 128,
+      "year_month": "2019-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 383,
+      "year_month": "2020-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 151,
+      "year_month": "2020-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 345,
+      "year_month": "2020-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 143,
+      "year_month": "2020-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 336,
+      "year_month": "2020-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 140,
+      "year_month": "2020-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 316,
+      "year_month": "2020-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 157,
+      "year_month": "2020-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 267,
+      "year_month": "2020-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 126,
+      "year_month": "2020-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 201,
+      "year_month": "2020-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 115,
+      "year_month": "2020-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 206,
+      "year_month": "2020-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 104,
+      "year_month": "2020-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 182,
+      "year_month": "2020-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 102,
+      "year_month": "2020-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 150,
+      "year_month": "2020-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 97,
+      "year_month": "2020-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 198,
+      "year_month": "2020-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 111,
+      "year_month": "2020-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 174,
+      "year_month": "2020-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 96,
+      "year_month": "2020-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 170,
+      "year_month": "2020-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 115,
+      "year_month": "2020-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 210,
+      "year_month": "2021-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 135,
+      "year_month": "2021-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 220,
+      "year_month": "2021-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 119,
+      "year_month": "2021-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 242,
+      "year_month": "2021-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 135,
+      "year_month": "2021-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 206,
+      "year_month": "2021-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 125,
+      "year_month": "2021-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 161,
+      "year_month": "2021-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 115,
+      "year_month": "2021-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 145,
+      "year_month": "2021-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 123,
+      "year_month": "2021-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 256,
+      "year_month": "2021-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 132,
+      "year_month": "2021-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 249,
+      "year_month": "2021-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 118,
+      "year_month": "2021-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 220,
+      "year_month": "2021-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 98,
+      "year_month": "2021-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 286,
+      "year_month": "2021-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 134,
+      "year_month": "2021-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 235,
+      "year_month": "2021-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 128,
+      "year_month": "2021-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 222,
+      "year_month": "2021-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 112,
+      "year_month": "2021-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 375,
+      "year_month": "2022-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 193,
+      "year_month": "2022-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 398,
+      "year_month": "2022-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 204,
+      "year_month": "2022-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 453,
+      "year_month": "2022-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 205,
+      "year_month": "2022-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 438,
+      "year_month": "2022-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 177,
+      "year_month": "2022-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 257,
+      "year_month": "2022-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 156,
+      "year_month": "2022-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 263,
+      "year_month": "2022-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 167,
+      "year_month": "2022-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 289,
+      "year_month": "2022-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 173,
+      "year_month": "2022-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 391,
+      "year_month": "2022-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 210,
+      "year_month": "2022-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 935,
+      "year_month": "2022-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 185,
+      "year_month": "2022-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1185,
+      "year_month": "2022-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 169,
+      "year_month": "2022-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 461,
+      "year_month": "2022-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 148,
+      "year_month": "2022-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 387,
+      "year_month": "2022-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 133,
+      "year_month": "2022-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 434,
+      "year_month": "2023-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 146,
+      "year_month": "2023-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 396,
+      "year_month": "2023-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 132,
+      "year_month": "2023-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 372,
+      "year_month": "2023-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 143,
+      "year_month": "2023-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 269,
+      "year_month": "2023-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 128,
+      "year_month": "2023-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 279,
+      "year_month": "2023-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 131,
+      "year_month": "2023-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 280,
+      "year_month": "2023-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 117,
+      "year_month": "2023-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 400,
+      "year_month": "2023-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 170,
+      "year_month": "2023-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 584,
+      "year_month": "2023-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 185,
+      "year_month": "2023-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1245,
+      "year_month": "2023-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 178,
+      "year_month": "2023-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1950,
+      "year_month": "2023-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 180,
+      "year_month": "2023-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1468,
+      "year_month": "2023-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 154,
+      "year_month": "2023-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1155,
+      "year_month": "2023-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 133,
+      "year_month": "2023-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1446,
+      "year_month": "2024-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 170,
+      "year_month": "2024-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1047,
+      "year_month": "2024-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 175,
+      "year_month": "2024-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1114,
+      "year_month": "2024-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 209,
+      "year_month": "2024-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 868,
+      "year_month": "2024-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 290,
+      "year_month": "2024-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 653,
+      "year_month": "2024-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 605,
+      "year_month": "2024-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 579,
+      "year_month": "2024-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 406,
+      "year_month": "2024-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 614,
+      "year_month": "2024-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 344,
+      "year_month": "2024-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 606,
+      "year_month": "2024-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 276,
+      "year_month": "2024-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1094,
+      "year_month": "2024-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 455,
+      "year_month": "2024-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1022,
+      "year_month": "2024-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 431,
+      "year_month": "2024-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 654,
+      "year_month": "2024-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 262,
+      "year_month": "2024-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1077,
+      "year_month": "2024-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 246,
+      "year_month": "2024-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1877,
+      "year_month": "2025-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 355,
+      "year_month": "2025-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1599,
+      "year_month": "2025-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 269,
+      "year_month": "2025-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 3128,
+      "year_month": "2025-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 285,
+      "year_month": "2025-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1858,
+      "year_month": "2025-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 301,
+      "year_month": "2025-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1599,
+      "year_month": "2025-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 304,
+      "year_month": "2025-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1117,
+      "year_month": "2025-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 292,
+      "year_month": "2025-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1257,
+      "year_month": "2025-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 297,
+      "year_month": "2025-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 996,
+      "year_month": "2025-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 263,
+      "year_month": "2025-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1075,
+      "year_month": "2025-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 249,
+      "year_month": "2025-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1023,
+      "year_month": "2025-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 289,
+      "year_month": "2025-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 867,
+      "year_month": "2025-11",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 318,
+      "year_month": "2025-11",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1303,
+      "year_month": "2025-12",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 360,
+      "year_month": "2025-12",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1721,
+      "year_month": "2026-01",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 376,
+      "year_month": "2026-01",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1247,
+      "year_month": "2026-02",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 306,
+      "year_month": "2026-02",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1693,
+      "year_month": "2026-03",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 350,
+      "year_month": "2026-03",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1607,
+      "year_month": "2026-04",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 389,
+      "year_month": "2026-04",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1293,
+      "year_month": "2026-05",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 321,
+      "year_month": "2026-05",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1398,
+      "year_month": "2026-06",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 325,
+      "year_month": "2026-06",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1493,
+      "year_month": "2026-07",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 343,
+      "year_month": "2026-07",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1231,
+      "year_month": "2026-08",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 314,
+      "year_month": "2026-08",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1267,
+      "year_month": "2026-09",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 288,
+      "year_month": "2026-09",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 1234,
+      "year_month": "2026-10",
+      "loan_type": "Federal",
+      "partial": false
+    },
+    {
+      "complaints": 301,
+      "year_month": "2026-10",
+      "loan_type": "Private",
+      "partial": false
+    },
+    {
+      "complaints": 672,
+      "year_month": "2026-11",
+      "loan_type": "Federal",
+      "partial": true
+    },
+    {
+      "complaints": 135,
+      "year_month": "2026-11",
+      "loan_type": "Private",
+      "partial": true
+    }
+  ],
+  "q1b_yearly_volume_by_loan_type": [
+    {
+      "complaints": 4067,
+      "year": 2016,
+      "loan_type": "Federal",
+      "partial": true,
+      "change_from_previous_year": null
+    },
+    {
+      "complaints": 10636,
+      "year": 2017,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": null
+    },
+    {
+      "complaints": 5632,
+      "year": 2018,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": -0.4705
+    },
+    {
+      "complaints": 4936,
+      "year": 2019,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": -0.1236
+    },
+    {
+      "complaints": 2928,
+      "year": 2020,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": -0.4068
+    },
+    {
+      "complaints": 2652,
+      "year": 2021,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": -0.0943
+    },
+    {
+      "complaints": 5832,
+      "year": 2022,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": 1.1991
+    },
+    {
+      "complaints": 8832,
+      "year": 2023,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": 0.5144
+    },
+    {
+      "complaints": 10774,
+      "year": 2024,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": 0.2199
+    },
+    {
+      "complaints": 17699,
+      "year": 2025,
+      "loan_type": "Federal",
+      "partial": false,
+      "change_from_previous_year": 0.6428
+    },
+    {
+      "complaints": 14856,
+      "year": 2026,
+      "loan_type": "Federal",
+      "partial": true,
+      "change_from_previous_year": null
+    },
+    {
+      "complaints": 3683,
+      "year": 2016,
+      "loan_type": "Private",
+      "partial": true,
+      "change_from_previous_year": null
+    },
+    {
+      "complaints": 6525,
+      "year": 2017,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": null
+    },
+    {
+      "complaints": 3137,
+      "year": 2018,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": -0.5192
+    },
+    {
+      "complaints": 2272,
+      "year": 2019,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": -0.2757
+    },
+    {
+      "complaints": 1457,
+      "year": 2020,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": -0.3587
+    },
+    {
+      "complaints": 1474,
+      "year": 2021,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": 0.0117
+    },
+    {
+      "complaints": 2120,
+      "year": 2022,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": 0.4383
+    },
+    {
+      "complaints": 1797,
+      "year": 2023,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": -0.1524
+    },
+    {
+      "complaints": 3869,
+      "year": 2024,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": 1.153
+    },
+    {
+      "complaints": 3582,
+      "year": 2025,
+      "loan_type": "Private",
+      "partial": false,
+      "change_from_previous_year": -0.0742
+    },
+    {
+      "complaints": 3448,
+      "year": 2026,
+      "loan_type": "Private",
+      "partial": true,
+      "change_from_previous_year": null
+    }
+  ],
+  "q2_issue_group_mix_by_loan_type": [
+    {
+      "loan_type": "Federal",
+      "issue_group": "Dealing with lender or servicer",
+      "complaints": 61339,
+      "group_total": 88844,
+      "share": 0.6904
+    },
+    {
+      "loan_type": "Federal",
+      "issue_group": "Repayment difficulty",
+      "complaints": 16144,
+      "group_total": 88844,
+      "share": 0.1817
+    },
+    {
+      "loan_type": "Federal",
+      "issue_group": "Credit reporting",
+      "complaints": 11358,
+      "group_total": 88844,
+      "share": 0.1278
+    },
+    {
+      "loan_type": "Federal",
+      "issue_group": "Getting a loan",
+      "complaints": 3,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Private",
+      "issue_group": "Dealing with lender or servicer",
+      "complaints": 18990,
+      "group_total": 33364,
+      "share": 0.5692
+    },
+    {
+      "loan_type": "Private",
+      "issue_group": "Repayment difficulty",
+      "complaints": 9347,
+      "group_total": 33364,
+      "share": 0.2802
+    },
+    {
+      "loan_type": "Private",
+      "issue_group": "Getting a loan",
+      "complaints": 2309,
+      "group_total": 33364,
+      "share": 0.0692
+    },
+    {
+      "loan_type": "Private",
+      "issue_group": "Credit reporting",
+      "complaints": 2294,
+      "group_total": 33364,
+      "share": 0.0688
+    },
+    {
+      "loan_type": "Private",
+      "issue_group": "Other",
+      "complaints": 424,
+      "group_total": 33364,
+      "share": 0.0127
+    }
+  ],
+  "q2b_detailed_issue_mix_by_loan_type": [
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "complaints": 53682,
+      "group_total": 88844,
+      "share": 0.6042
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "complaints": 13559,
+      "group_total": 88844,
+      "share": 0.1526
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "complaints": 7657,
+      "group_total": 88844,
+      "share": 0.0862
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "complaints": 6854,
+      "group_total": 88844,
+      "share": 0.0771
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Can't repay my loan",
+      "complaints": 2585,
+      "group_total": 88844,
+      "share": 0.0291
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Improper use of your report",
+      "complaints": 1885,
+      "group_total": 88844,
+      "share": 0.0212
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "complaints": 1316,
+      "group_total": 88844,
+      "share": 0.0148
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "complaints": 782,
+      "group_total": 88844,
+      "share": 0.0088
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Credit monitoring or identity theft protection services",
+      "complaints": 320,
+      "group_total": 88844,
+      "share": 0.0036
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with fraud alerts or security freezes",
+      "complaints": 144,
+      "group_total": 88844,
+      "share": 0.0016
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Unable to get your credit report or credit score",
+      "complaints": 51,
+      "group_total": 88844,
+      "share": 0.0006
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with credit report or credit score",
+      "complaints": 6,
+      "group_total": 88844,
+      "share": 0.0001
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Getting a loan",
+      "complaints": 3,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "complaints": 14358,
+      "group_total": 33364,
+      "share": 0.4303
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Struggling to repay your loan",
+      "complaints": 6856,
+      "group_total": 33364,
+      "share": 0.2055
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "complaints": 4632,
+      "group_total": 33364,
+      "share": 0.1388
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Can't repay my loan",
+      "complaints": 2491,
+      "group_total": 33364,
+      "share": 0.0747
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "complaints": 2309,
+      "group_total": 33364,
+      "share": 0.0692
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "complaints": 1396,
+      "group_total": 33364,
+      "share": 0.0418
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "complaints": 283,
+      "group_total": 33364,
+      "share": 0.0085
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "complaints": 264,
+      "group_total": 33364,
+      "share": 0.0079
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Improper use of your report",
+      "complaints": 235,
+      "group_total": 33364,
+      "share": 0.007
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue with income share agreement",
+      "complaints": 228,
+      "group_total": 33364,
+      "share": 0.0068
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue where my lender is my school",
+      "complaints": 196,
+      "group_total": 33364,
+      "share": 0.0059
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Credit monitoring or identity theft protection services",
+      "complaints": 80,
+      "group_total": 33364,
+      "share": 0.0024
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with fraud alerts or security freezes",
+      "complaints": 23,
+      "group_total": 33364,
+      "share": 0.0007
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Unable to get your credit report or credit score",
+      "complaints": 13,
+      "group_total": 33364,
+      "share": 0.0004
+    }
+  ],
+  "q2c_sub_issue_mix_by_loan_type": [
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Received bad information about your loan",
+      "complaints": 19697,
+      "issue_total": 53682,
+      "share_within_issue": 0.3669
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Trouble with how payments are being handled",
+      "complaints": 18180,
+      "issue_total": 53682,
+      "share_within_issue": 0.3387
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Problem with customer service",
+      "complaints": 7096,
+      "issue_total": 53682,
+      "share_within_issue": 0.1322
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Need information about your loan balance or loan terms",
+      "complaints": 4015,
+      "issue_total": 53682,
+      "share_within_issue": 0.0748
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Don't agree with the fees charged",
+      "complaints": 3907,
+      "issue_total": 53682,
+      "share_within_issue": 0.0728
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Keep getting calls about your loan",
+      "complaints": 678,
+      "issue_total": 53682,
+      "share_within_issue": 0.0126
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Co-signer",
+      "complaints": 109,
+      "issue_total": 53682,
+      "share_within_issue": 0.002
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Problem with forgiveness, cancellation, or discharge",
+      "complaints": 5677,
+      "issue_total": 13559,
+      "share_within_issue": 0.4187
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Can't get other flexible options for repaying your loan",
+      "complaints": 2835,
+      "issue_total": 13559,
+      "share_within_issue": 0.2091
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Problem with your payment plan",
+      "complaints": 1995,
+      "issue_total": 13559,
+      "share_within_issue": 0.1471
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Problem lowering your monthly payments",
+      "complaints": 1759,
+      "issue_total": 13559,
+      "share_within_issue": 0.1297
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Can't temporarily delay making payments",
+      "complaints": 1174,
+      "issue_total": 13559,
+      "share_within_issue": 0.0866
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Bankruptcy",
+      "complaints": 119,
+      "issue_total": 13559,
+      "share_within_issue": 0.0088
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Trouble with how payments are handled",
+      "complaints": 2379,
+      "issue_total": 7657,
+      "share_within_issue": 0.3107
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Received bad information about my loan",
+      "complaints": 2005,
+      "issue_total": 7657,
+      "share_within_issue": 0.2619
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Don't agree with fees charged",
+      "complaints": 1320,
+      "issue_total": 7657,
+      "share_within_issue": 0.1724
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Having problems with customer service",
+      "complaints": 1179,
+      "issue_total": 7657,
+      "share_within_issue": 0.154
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Need information about my balance/terms",
+      "complaints": 471,
+      "issue_total": 7657,
+      "share_within_issue": 0.0615
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Keep getting calls about my loan",
+      "complaints": 303,
+      "issue_total": 7657,
+      "share_within_issue": 0.0396
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Account status incorrect",
+      "complaints": 3489,
+      "issue_total": 6854,
+      "share_within_issue": 0.509
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Account information incorrect",
+      "complaints": 2127,
+      "issue_total": 6854,
+      "share_within_issue": 0.3103
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Information belongs to someone else",
+      "complaints": 717,
+      "issue_total": 6854,
+      "share_within_issue": 0.1046
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Old information reappears or never goes away",
+      "complaints": 294,
+      "issue_total": 6854,
+      "share_within_issue": 0.0429
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Personal information incorrect",
+      "complaints": 104,
+      "issue_total": 6854,
+      "share_within_issue": 0.0152
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Information is missing that should be on the report",
+      "complaints": 80,
+      "issue_total": 6854,
+      "share_within_issue": 0.0117
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Public record information inaccurate",
+      "complaints": 43,
+      "issue_total": 6854,
+      "share_within_issue": 0.0063
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Can't repay my loan",
+      "sub_issue": "Can't decrease my monthly payments",
+      "complaints": 1316,
+      "issue_total": 2585,
+      "share_within_issue": 0.5091
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Can't repay my loan",
+      "sub_issue": "Can't get flexible payment options",
+      "complaints": 860,
+      "issue_total": 2585,
+      "share_within_issue": 0.3327
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Can't repay my loan",
+      "sub_issue": "Can't temporarily postpone payments",
+      "complaints": 409,
+      "issue_total": 2585,
+      "share_within_issue": 0.1582
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Improper use of your report",
+      "sub_issue": "Reporting company used your report improperly",
+      "complaints": 1638,
+      "issue_total": 1885,
+      "share_within_issue": 0.869
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Improper use of your report",
+      "sub_issue": "Credit inquiries on your report that you don't recognize",
+      "complaints": 168,
+      "issue_total": 1885,
+      "share_within_issue": 0.0891
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Improper use of your report",
+      "sub_issue": "Report provided to employer without your written authorization",
+      "complaints": 61,
+      "issue_total": 1885,
+      "share_within_issue": 0.0324
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Improper use of your report",
+      "sub_issue": "Received unsolicited financial product or insurance offers after opting out",
+      "complaints": 18,
+      "issue_total": 1885,
+      "share_within_issue": 0.0095
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Their investigation did not fix an error on your report",
+      "complaints": 798,
+      "issue_total": 1316,
+      "share_within_issue": 0.6064
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Problem with personal statement of dispute",
+      "complaints": 220,
+      "issue_total": 1316,
+      "share_within_issue": 0.1672
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+      "complaints": 123,
+      "issue_total": 1316,
+      "share_within_issue": 0.0935
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Was not notified of investigation status or results",
+      "complaints": 96,
+      "issue_total": 1316,
+      "share_within_issue": 0.0729
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Investigation took more than 30 days",
+      "complaints": 79,
+      "issue_total": 1316,
+      "share_within_issue": 0.06
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "sub_issue": "Their investigation did not fix an error on your report",
+      "complaints": 569,
+      "issue_total": 782,
+      "share_within_issue": 0.7276
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "sub_issue": "Problem with personal statement of dispute",
+      "complaints": 91,
+      "issue_total": 782,
+      "share_within_issue": 0.1164
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+      "complaints": 48,
+      "issue_total": 782,
+      "share_within_issue": 0.0614
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "sub_issue": "Was not notified of investigation status or results",
+      "complaints": 39,
+      "issue_total": 782,
+      "share_within_issue": 0.0499
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "sub_issue": "Investigation took more than 30 days",
+      "complaints": 35,
+      "issue_total": 782,
+      "share_within_issue": 0.0448
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Billing dispute for services",
+      "complaints": 156,
+      "issue_total": 320,
+      "share_within_issue": 0.4875
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Problem canceling credit monitoring or identify theft protection service",
+      "complaints": 57,
+      "issue_total": 320,
+      "share_within_issue": 0.1781
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Didn't receive services that were advertised",
+      "complaints": 48,
+      "issue_total": 320,
+      "share_within_issue": 0.15
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Problem with product or service terms changing",
+      "complaints": 38,
+      "issue_total": 320,
+      "share_within_issue": 0.1187
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Received unwanted marketing or advertising",
+      "complaints": 21,
+      "issue_total": 320,
+      "share_within_issue": 0.0656
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with fraud alerts or security freezes",
+      "sub_issue": "No sub-issue",
+      "complaints": 144,
+      "issue_total": 144,
+      "share_within_issue": 1.0
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Unable to get your credit report or credit score",
+      "sub_issue": "Other problem getting your report or credit score",
+      "complaints": 45,
+      "issue_total": 51,
+      "share_within_issue": 0.8824
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Unable to get your credit report or credit score",
+      "sub_issue": "Problem getting your free annual credit report",
+      "complaints": 6,
+      "issue_total": 51,
+      "share_within_issue": 0.1176
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with credit report or credit score",
+      "sub_issue": "Incorrect information on your report",
+      "complaints": 3,
+      "issue_total": 6,
+      "share_within_issue": 0.5
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with credit report or credit score",
+      "sub_issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "complaints": 2,
+      "issue_total": 6,
+      "share_within_issue": 0.3333
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Problem with credit report or credit score",
+      "sub_issue": "No sub-issue",
+      "complaints": 1,
+      "issue_total": 6,
+      "share_within_issue": 0.1667
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Getting a loan",
+      "sub_issue": "Can't qualify for a loan",
+      "complaints": 2,
+      "issue_total": 3,
+      "share_within_issue": 0.6667
+    },
+    {
+      "loan_type": "Federal",
+      "issue": "Getting a loan",
+      "sub_issue": "No sub-issue",
+      "complaints": 1,
+      "issue_total": 3,
+      "share_within_issue": 0.3333
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Received bad information about your loan",
+      "complaints": 4660,
+      "issue_total": 14358,
+      "share_within_issue": 0.3246
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Trouble with how payments are being handled",
+      "complaints": 4051,
+      "issue_total": 14358,
+      "share_within_issue": 0.2821
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Don't agree with the fees charged",
+      "complaints": 1685,
+      "issue_total": 14358,
+      "share_within_issue": 0.1174
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Problem with customer service",
+      "complaints": 1596,
+      "issue_total": 14358,
+      "share_within_issue": 0.1112
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Need information about your loan balance or loan terms",
+      "complaints": 1200,
+      "issue_total": 14358,
+      "share_within_issue": 0.0836
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Keep getting calls about your loan",
+      "complaints": 934,
+      "issue_total": 14358,
+      "share_within_issue": 0.0651
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with your lender or servicer",
+      "sub_issue": "Co-signer",
+      "complaints": 232,
+      "issue_total": 14358,
+      "share_within_issue": 0.0162
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Can't get other flexible options for repaying your loan",
+      "complaints": 3358,
+      "issue_total": 6856,
+      "share_within_issue": 0.4898
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Problem lowering your monthly payments",
+      "complaints": 1973,
+      "issue_total": 6856,
+      "share_within_issue": 0.2878
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Can't temporarily delay making payments",
+      "complaints": 1284,
+      "issue_total": 6856,
+      "share_within_issue": 0.1873
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Struggling to repay your loan",
+      "sub_issue": "Bankruptcy",
+      "complaints": 241,
+      "issue_total": 6856,
+      "share_within_issue": 0.0352
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Trouble with how payments are handled",
+      "complaints": 1474,
+      "issue_total": 4632,
+      "share_within_issue": 0.3182
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Received bad information about my loan",
+      "complaints": 996,
+      "issue_total": 4632,
+      "share_within_issue": 0.215
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Don't agree with fees charged",
+      "complaints": 765,
+      "issue_total": 4632,
+      "share_within_issue": 0.1652
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Having problems with customer service",
+      "complaints": 750,
+      "issue_total": 4632,
+      "share_within_issue": 0.1619
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Keep getting calls about my loan",
+      "complaints": 366,
+      "issue_total": 4632,
+      "share_within_issue": 0.079
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Dealing with my lender or servicer",
+      "sub_issue": "Need information about my balance/terms",
+      "complaints": 281,
+      "issue_total": 4632,
+      "share_within_issue": 0.0607
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Can't repay my loan",
+      "sub_issue": "Can't decrease my monthly payments",
+      "complaints": 1277,
+      "issue_total": 2491,
+      "share_within_issue": 0.5126
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Can't repay my loan",
+      "sub_issue": "Can't get flexible payment options",
+      "complaints": 809,
+      "issue_total": 2491,
+      "share_within_issue": 0.3248
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Can't repay my loan",
+      "sub_issue": "Can't temporarily postpone payments",
+      "complaints": 405,
+      "issue_total": 2491,
+      "share_within_issue": 0.1626
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Confusing or misleading advertising",
+      "complaints": 541,
+      "issue_total": 2309,
+      "share_within_issue": 0.2343
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Fraudulent loan",
+      "complaints": 495,
+      "issue_total": 2309,
+      "share_within_issue": 0.2144
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "High pressure sales tactics or recruiting",
+      "complaints": 324,
+      "issue_total": 2309,
+      "share_within_issue": 0.1403
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Loan opened without my consent or knowledge",
+      "complaints": 274,
+      "issue_total": 2309,
+      "share_within_issue": 0.1187
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Denied loan",
+      "complaints": 211,
+      "issue_total": 2309,
+      "share_within_issue": 0.0914
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Can't qualify for a loan",
+      "complaints": 138,
+      "issue_total": 2309,
+      "share_within_issue": 0.0598
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Problem with the interest rate",
+      "complaints": 99,
+      "issue_total": 2309,
+      "share_within_issue": 0.0429
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Qualify for a better loan than offered",
+      "complaints": 60,
+      "issue_total": 2309,
+      "share_within_issue": 0.026
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Changes in terms mid-deal or after closing",
+      "complaints": 54,
+      "issue_total": 2309,
+      "share_within_issue": 0.0234
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Issues with financial aid services",
+      "complaints": 52,
+      "issue_total": 2309,
+      "share_within_issue": 0.0225
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Qualified for a better loan than the one offered",
+      "complaints": 35,
+      "issue_total": 2309,
+      "share_within_issue": 0.0152
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Getting a loan",
+      "sub_issue": "Problem with signing the paperwork",
+      "complaints": 26,
+      "issue_total": 2309,
+      "share_within_issue": 0.0113
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Account status incorrect",
+      "complaints": 650,
+      "issue_total": 1396,
+      "share_within_issue": 0.4656
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Account information incorrect",
+      "complaints": 424,
+      "issue_total": 1396,
+      "share_within_issue": 0.3037
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Information belongs to someone else",
+      "complaints": 200,
+      "issue_total": 1396,
+      "share_within_issue": 0.1433
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Old information reappears or never goes away",
+      "complaints": 76,
+      "issue_total": 1396,
+      "share_within_issue": 0.0544
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Personal information incorrect",
+      "complaints": 18,
+      "issue_total": 1396,
+      "share_within_issue": 0.0129
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Information is missing that should be on the report",
+      "complaints": 17,
+      "issue_total": 1396,
+      "share_within_issue": 0.0122
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Incorrect information on your report",
+      "sub_issue": "Public record information inaccurate",
+      "complaints": 11,
+      "issue_total": 1396,
+      "share_within_issue": 0.0079
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a credit reporting company's investigation into an existing problem",
+      "sub_issue": "Investigation took more than 30 days",
+      "complaints": 283,
+      "issue_total": 283,
+      "share_within_issue": 1.0
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Their investigation did not fix an error on your report",
+      "complaints": 139,
+      "issue_total": 264,
+      "share_within_issue": 0.5265
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Problem with personal statement of dispute",
+      "complaints": 56,
+      "issue_total": 264,
+      "share_within_issue": 0.2121
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Difficulty submitting a dispute or getting information about a dispute over the phone",
+      "complaints": 33,
+      "issue_total": 264,
+      "share_within_issue": 0.125
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Was not notified of investigation status or results",
+      "complaints": 25,
+      "issue_total": 264,
+      "share_within_issue": 0.0947
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with a company's investigation into an existing problem",
+      "sub_issue": "Investigation took more than 30 days",
+      "complaints": 11,
+      "issue_total": 264,
+      "share_within_issue": 0.0417
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Improper use of your report",
+      "sub_issue": "Reporting company used your report improperly",
+      "complaints": 200,
+      "issue_total": 235,
+      "share_within_issue": 0.8511
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Improper use of your report",
+      "sub_issue": "Credit inquiries on your report that you don't recognize",
+      "complaints": 25,
+      "issue_total": 235,
+      "share_within_issue": 0.1064
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Improper use of your report",
+      "sub_issue": "Report provided to employer without your written authorization",
+      "complaints": 7,
+      "issue_total": 235,
+      "share_within_issue": 0.0298
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Improper use of your report",
+      "sub_issue": "Received unsolicited financial product or insurance offers after opting out",
+      "complaints": 3,
+      "issue_total": 235,
+      "share_within_issue": 0.0128
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue with income share agreement",
+      "sub_issue": "Dealing with provider of income share agreement",
+      "complaints": 81,
+      "issue_total": 228,
+      "share_within_issue": 0.3553
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue with income share agreement",
+      "sub_issue": "Marketing or disclosure issues",
+      "complaints": 62,
+      "issue_total": 228,
+      "share_within_issue": 0.2719
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue with income share agreement",
+      "sub_issue": "Payment issues",
+      "complaints": 50,
+      "issue_total": 228,
+      "share_within_issue": 0.2193
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue with income share agreement",
+      "sub_issue": "Billing or statement issues",
+      "complaints": 35,
+      "issue_total": 228,
+      "share_within_issue": 0.1535
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue where my lender is my school",
+      "sub_issue": "Issues with fees connected to the loan",
+      "complaints": 118,
+      "issue_total": 196,
+      "share_within_issue": 0.602
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Issue where my lender is my school",
+      "sub_issue": "Cannot graduate, receive diploma, or get transcript due to money owed",
+      "complaints": 78,
+      "issue_total": 196,
+      "share_within_issue": 0.398
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Billing dispute for services",
+      "complaints": 39,
+      "issue_total": 80,
+      "share_within_issue": 0.4875
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Problem with product or service terms changing",
+      "complaints": 16,
+      "issue_total": 80,
+      "share_within_issue": 0.2
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Problem canceling credit monitoring or identify theft protection service",
+      "complaints": 15,
+      "issue_total": 80,
+      "share_within_issue": 0.1875
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Credit monitoring or identity theft protection services",
+      "sub_issue": "Didn't receive services that were advertised",
+      "complaints": 10,
+      "issue_total": 80,
+      "share_within_issue": 0.125
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Problem with fraud alerts or security freezes",
+      "sub_issue": "No sub-issue",
+      "complaints": 23,
+      "issue_total": 23,
+      "share_within_issue": 1.0
+    },
+    {
+      "loan_type": "Private",
+      "issue": "Unable to get your credit report or credit score",
+      "sub_issue": "Other problem getting your report or credit score",
+      "complaints": 13,
+      "issue_total": 13,
+      "share_within_issue": 1.0
+    }
+  ],
+  "q3_response_mix_by_loan_type": [
+    {
+      "loan_type": "Federal",
+      "company_response_to_consumer": "Closed with explanation",
+      "complaints": 74167,
+      "group_total": 88844,
+      "share": 0.8348
+    },
+    {
+      "loan_type": "Federal",
+      "company_response_to_consumer": "Untimely response",
+      "complaints": 8568,
+      "group_total": 88844,
+      "share": 0.0964
+    },
+    {
+      "loan_type": "Federal",
+      "company_response_to_consumer": "Closed with non-monetary relief",
+      "complaints": 3994,
+      "group_total": 88844,
+      "share": 0.045
+    },
+    {
+      "loan_type": "Federal",
+      "company_response_to_consumer": "In progress",
+      "complaints": 1185,
+      "group_total": 88844,
+      "share": 0.0133
+    },
+    {
+      "loan_type": "Federal",
+      "company_response_to_consumer": "Closed with monetary relief",
+      "complaints": 874,
+      "group_total": 88844,
+      "share": 0.0098
+    },
+    {
+      "loan_type": "Federal",
+      "company_response_to_consumer": "Closed",
+      "complaints": 56,
+      "group_total": 88844,
+      "share": 0.0006
+    },
+    {
+      "loan_type": "Private",
+      "company_response_to_consumer": "Closed with explanation",
+      "complaints": 30927,
+      "group_total": 33364,
+      "share": 0.927
+    },
+    {
+      "loan_type": "Private",
+      "company_response_to_consumer": "Closed with non-monetary relief",
+      "complaints": 1341,
+      "group_total": 33364,
+      "share": 0.0402
+    },
+    {
+      "loan_type": "Private",
+      "company_response_to_consumer": "Closed with monetary relief",
+      "complaints": 615,
+      "group_total": 33364,
+      "share": 0.0184
+    },
+    {
+      "loan_type": "Private",
+      "company_response_to_consumer": "Untimely response",
+      "complaints": 315,
+      "group_total": 33364,
+      "share": 0.0094
+    },
+    {
+      "loan_type": "Private",
+      "company_response_to_consumer": "In progress",
+      "complaints": 128,
+      "group_total": 33364,
+      "share": 0.0038
+    },
+    {
+      "loan_type": "Private",
+      "company_response_to_consumer": "Closed",
+      "complaints": 38,
+      "group_total": 33364,
+      "share": 0.0011
+    }
+  ],
+  "q4_timely_rate_by_loan_type": [
+    {
+      "complaints": 88844,
+      "timely_yes": 74545,
+      "timely_no": 14299,
+      "loan_type": "Federal",
+      "excluded_other_or_missing": 0,
+      "timely_rate": 0.8391
+    },
+    {
+      "complaints": 33364,
+      "timely_yes": 32670,
+      "timely_no": 694,
+      "loan_type": "Private",
+      "excluded_other_or_missing": 0,
+      "timely_rate": 0.9792
+    }
+  ],
+  "q5_state_distribution_by_loan_type": [
+    {
+      "loan_type": "Federal",
+      "state": "CA",
+      "complaints": 8858,
+      "group_total": 88844,
+      "share": 0.0997
+    },
+    {
+      "loan_type": "Federal",
+      "state": "TX",
+      "complaints": 6667,
+      "group_total": 88844,
+      "share": 0.075
+    },
+    {
+      "loan_type": "Federal",
+      "state": "FL",
+      "complaints": 6026,
+      "group_total": 88844,
+      "share": 0.0678
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NY",
+      "complaints": 5772,
+      "group_total": 88844,
+      "share": 0.065
+    },
+    {
+      "loan_type": "Federal",
+      "state": "GA",
+      "complaints": 4346,
+      "group_total": 88844,
+      "share": 0.0489
+    },
+    {
+      "loan_type": "Federal",
+      "state": "PA",
+      "complaints": 4029,
+      "group_total": 88844,
+      "share": 0.0453
+    },
+    {
+      "loan_type": "Federal",
+      "state": "IL",
+      "complaints": 3536,
+      "group_total": 88844,
+      "share": 0.0398
+    },
+    {
+      "loan_type": "Federal",
+      "state": "OH",
+      "complaints": 3071,
+      "group_total": 88844,
+      "share": 0.0346
+    },
+    {
+      "loan_type": "Federal",
+      "state": "VA",
+      "complaints": 2860,
+      "group_total": 88844,
+      "share": 0.0322
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NC",
+      "complaints": 2853,
+      "group_total": 88844,
+      "share": 0.0321
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MI",
+      "complaints": 2709,
+      "group_total": 88844,
+      "share": 0.0305
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NJ",
+      "complaints": 2685,
+      "group_total": 88844,
+      "share": 0.0302
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MD",
+      "complaints": 2534,
+      "group_total": 88844,
+      "share": 0.0285
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MA",
+      "complaints": 2341,
+      "group_total": 88844,
+      "share": 0.0263
+    },
+    {
+      "loan_type": "Federal",
+      "state": "WA",
+      "complaints": 2099,
+      "group_total": 88844,
+      "share": 0.0236
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AZ",
+      "complaints": 1800,
+      "group_total": 88844,
+      "share": 0.0203
+    },
+    {
+      "loan_type": "Federal",
+      "state": "CO",
+      "complaints": 1793,
+      "group_total": 88844,
+      "share": 0.0202
+    },
+    {
+      "loan_type": "Federal",
+      "state": "IN",
+      "complaints": 1551,
+      "group_total": 88844,
+      "share": 0.0175
+    },
+    {
+      "loan_type": "Federal",
+      "state": "TN",
+      "complaints": 1504,
+      "group_total": 88844,
+      "share": 0.0169
+    },
+    {
+      "loan_type": "Federal",
+      "state": "SC",
+      "complaints": 1437,
+      "group_total": 88844,
+      "share": 0.0162
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MO",
+      "complaints": 1435,
+      "group_total": 88844,
+      "share": 0.0162
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MN",
+      "complaints": 1429,
+      "group_total": 88844,
+      "share": 0.0161
+    },
+    {
+      "loan_type": "Federal",
+      "state": "OR",
+      "complaints": 1338,
+      "group_total": 88844,
+      "share": 0.0151
+    },
+    {
+      "loan_type": "Federal",
+      "state": "WI",
+      "complaints": 1279,
+      "group_total": 88844,
+      "share": 0.0144
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AL",
+      "complaints": 1223,
+      "group_total": 88844,
+      "share": 0.0138
+    },
+    {
+      "loan_type": "Federal",
+      "state": "CT",
+      "complaints": 1174,
+      "group_total": 88844,
+      "share": 0.0132
+    },
+    {
+      "loan_type": "Federal",
+      "state": "LA",
+      "complaints": 1113,
+      "group_total": 88844,
+      "share": 0.0125
+    },
+    {
+      "loan_type": "Federal",
+      "state": "KY",
+      "complaints": 834,
+      "group_total": 88844,
+      "share": 0.0094
+    },
+    {
+      "loan_type": "Federal",
+      "state": "DC",
+      "complaints": 810,
+      "group_total": 88844,
+      "share": 0.0091
+    },
+    {
+      "loan_type": "Federal",
+      "state": "Missing",
+      "complaints": 798,
+      "group_total": 88844,
+      "share": 0.009
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NV",
+      "complaints": 775,
+      "group_total": 88844,
+      "share": 0.0087
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MS",
+      "complaints": 718,
+      "group_total": 88844,
+      "share": 0.0081
+    },
+    {
+      "loan_type": "Federal",
+      "state": "OK",
+      "complaints": 655,
+      "group_total": 88844,
+      "share": 0.0074
+    },
+    {
+      "loan_type": "Federal",
+      "state": "KS",
+      "complaints": 620,
+      "group_total": 88844,
+      "share": 0.007
+    },
+    {
+      "loan_type": "Federal",
+      "state": "UT",
+      "complaints": 611,
+      "group_total": 88844,
+      "share": 0.0069
+    },
+    {
+      "loan_type": "Federal",
+      "state": "IA",
+      "complaints": 595,
+      "group_total": 88844,
+      "share": 0.0067
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AR",
+      "complaints": 544,
+      "group_total": 88844,
+      "share": 0.0061
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NH",
+      "complaints": 417,
+      "group_total": 88844,
+      "share": 0.0047
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NE",
+      "complaints": 405,
+      "group_total": 88844,
+      "share": 0.0046
+    },
+    {
+      "loan_type": "Federal",
+      "state": "ME",
+      "complaints": 359,
+      "group_total": 88844,
+      "share": 0.004
+    },
+    {
+      "loan_type": "Federal",
+      "state": "DE",
+      "complaints": 358,
+      "group_total": 88844,
+      "share": 0.004
+    },
+    {
+      "loan_type": "Federal",
+      "state": "WV",
+      "complaints": 350,
+      "group_total": 88844,
+      "share": 0.0039
+    },
+    {
+      "loan_type": "Federal",
+      "state": "NM",
+      "complaints": 348,
+      "group_total": 88844,
+      "share": 0.0039
+    },
+    {
+      "loan_type": "Federal",
+      "state": "HI",
+      "complaints": 337,
+      "group_total": 88844,
+      "share": 0.0038
+    },
+    {
+      "loan_type": "Federal",
+      "state": "ID",
+      "complaints": 331,
+      "group_total": 88844,
+      "share": 0.0037
+    },
+    {
+      "loan_type": "Federal",
+      "state": "RI",
+      "complaints": 295,
+      "group_total": 88844,
+      "share": 0.0033
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MT",
+      "complaints": 237,
+      "group_total": 88844,
+      "share": 0.0027
+    },
+    {
+      "loan_type": "Federal",
+      "state": "VT",
+      "complaints": 189,
+      "group_total": 88844,
+      "share": 0.0021
+    },
+    {
+      "loan_type": "Federal",
+      "state": "PR",
+      "complaints": 166,
+      "group_total": 88844,
+      "share": 0.0019
+    },
+    {
+      "loan_type": "Federal",
+      "state": "SD",
+      "complaints": 164,
+      "group_total": 88844,
+      "share": 0.0018
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AK",
+      "complaints": 137,
+      "group_total": 88844,
+      "share": 0.0015
+    },
+    {
+      "loan_type": "Federal",
+      "state": "ND",
+      "complaints": 96,
+      "group_total": 88844,
+      "share": 0.0011
+    },
+    {
+      "loan_type": "Federal",
+      "state": "WY",
+      "complaints": 85,
+      "group_total": 88844,
+      "share": 0.001
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AE",
+      "complaints": 69,
+      "group_total": 88844,
+      "share": 0.0008
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AP",
+      "complaints": 32,
+      "group_total": 88844,
+      "share": 0.0004
+    },
+    {
+      "loan_type": "Federal",
+      "state": "VI",
+      "complaints": 24,
+      "group_total": 88844,
+      "share": 0.0003
+    },
+    {
+      "loan_type": "Federal",
+      "state": "GU",
+      "complaints": 13,
+      "group_total": 88844,
+      "share": 0.0001
+    },
+    {
+      "loan_type": "Federal",
+      "state": "UNITED STATES MINOR OUTLYING ISLANDS",
+      "complaints": 3,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AA",
+      "complaints": 2,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MH",
+      "complaints": 2,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Federal",
+      "state": "MP",
+      "complaints": 2,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Federal",
+      "state": "AS",
+      "complaints": 1,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Private",
+      "state": "CA",
+      "complaints": 3415,
+      "group_total": 33364,
+      "share": 0.1024
+    },
+    {
+      "loan_type": "Private",
+      "state": "NY",
+      "complaints": 2512,
+      "group_total": 33364,
+      "share": 0.0753
+    },
+    {
+      "loan_type": "Private",
+      "state": "FL",
+      "complaints": 2316,
+      "group_total": 33364,
+      "share": 0.0694
+    },
+    {
+      "loan_type": "Private",
+      "state": "TX",
+      "complaints": 2155,
+      "group_total": 33364,
+      "share": 0.0646
+    },
+    {
+      "loan_type": "Private",
+      "state": "PA",
+      "complaints": 1925,
+      "group_total": 33364,
+      "share": 0.0577
+    },
+    {
+      "loan_type": "Private",
+      "state": "GA",
+      "complaints": 1469,
+      "group_total": 33364,
+      "share": 0.044
+    },
+    {
+      "loan_type": "Private",
+      "state": "IL",
+      "complaints": 1387,
+      "group_total": 33364,
+      "share": 0.0416
+    },
+    {
+      "loan_type": "Private",
+      "state": "NJ",
+      "complaints": 1384,
+      "group_total": 33364,
+      "share": 0.0415
+    },
+    {
+      "loan_type": "Private",
+      "state": "OH",
+      "complaints": 1329,
+      "group_total": 33364,
+      "share": 0.0398
+    },
+    {
+      "loan_type": "Private",
+      "state": "MA",
+      "complaints": 1060,
+      "group_total": 33364,
+      "share": 0.0318
+    },
+    {
+      "loan_type": "Private",
+      "state": "VA",
+      "complaints": 1059,
+      "group_total": 33364,
+      "share": 0.0317
+    },
+    {
+      "loan_type": "Private",
+      "state": "MD",
+      "complaints": 974,
+      "group_total": 33364,
+      "share": 0.0292
+    },
+    {
+      "loan_type": "Private",
+      "state": "MI",
+      "complaints": 954,
+      "group_total": 33364,
+      "share": 0.0286
+    },
+    {
+      "loan_type": "Private",
+      "state": "NC",
+      "complaints": 949,
+      "group_total": 33364,
+      "share": 0.0284
+    },
+    {
+      "loan_type": "Private",
+      "state": "WA",
+      "complaints": 849,
+      "group_total": 33364,
+      "share": 0.0254
+    },
+    {
+      "loan_type": "Private",
+      "state": "CO",
+      "complaints": 607,
+      "group_total": 33364,
+      "share": 0.0182
+    },
+    {
+      "loan_type": "Private",
+      "state": "AZ",
+      "complaints": 592,
+      "group_total": 33364,
+      "share": 0.0177
+    },
+    {
+      "loan_type": "Private",
+      "state": "IN",
+      "complaints": 569,
+      "group_total": 33364,
+      "share": 0.0171
+    },
+    {
+      "loan_type": "Private",
+      "state": "TN",
+      "complaints": 563,
+      "group_total": 33364,
+      "share": 0.0169
+    },
+    {
+      "loan_type": "Private",
+      "state": "MN",
+      "complaints": 535,
+      "group_total": 33364,
+      "share": 0.016
+    },
+    {
+      "loan_type": "Private",
+      "state": "CT",
+      "complaints": 512,
+      "group_total": 33364,
+      "share": 0.0153
+    },
+    {
+      "loan_type": "Private",
+      "state": "SC",
+      "complaints": 505,
+      "group_total": 33364,
+      "share": 0.0151
+    },
+    {
+      "loan_type": "Private",
+      "state": "MO",
+      "complaints": 471,
+      "group_total": 33364,
+      "share": 0.0141
+    },
+    {
+      "loan_type": "Private",
+      "state": "AL",
+      "complaints": 411,
+      "group_total": 33364,
+      "share": 0.0123
+    },
+    {
+      "loan_type": "Private",
+      "state": "Missing",
+      "complaints": 404,
+      "group_total": 33364,
+      "share": 0.0121
+    },
+    {
+      "loan_type": "Private",
+      "state": "WI",
+      "complaints": 393,
+      "group_total": 33364,
+      "share": 0.0118
+    },
+    {
+      "loan_type": "Private",
+      "state": "OR",
+      "complaints": 377,
+      "group_total": 33364,
+      "share": 0.0113
+    },
+    {
+      "loan_type": "Private",
+      "state": "LA",
+      "complaints": 330,
+      "group_total": 33364,
+      "share": 0.0099
+    },
+    {
+      "loan_type": "Private",
+      "state": "NV",
+      "complaints": 295,
+      "group_total": 33364,
+      "share": 0.0088
+    },
+    {
+      "loan_type": "Private",
+      "state": "KY",
+      "complaints": 227,
+      "group_total": 33364,
+      "share": 0.0068
+    },
+    {
+      "loan_type": "Private",
+      "state": "MS",
+      "complaints": 208,
+      "group_total": 33364,
+      "share": 0.0062
+    },
+    {
+      "loan_type": "Private",
+      "state": "NH",
+      "complaints": 202,
+      "group_total": 33364,
+      "share": 0.0061
+    },
+    {
+      "loan_type": "Private",
+      "state": "OK",
+      "complaints": 198,
+      "group_total": 33364,
+      "share": 0.0059
+    },
+    {
+      "loan_type": "Private",
+      "state": "DC",
+      "complaints": 185,
+      "group_total": 33364,
+      "share": 0.0055
+    },
+    {
+      "loan_type": "Private",
+      "state": "IA",
+      "complaints": 184,
+      "group_total": 33364,
+      "share": 0.0055
+    },
+    {
+      "loan_type": "Private",
+      "state": "KS",
+      "complaints": 180,
+      "group_total": 33364,
+      "share": 0.0054
+    },
+    {
+      "loan_type": "Private",
+      "state": "UT",
+      "complaints": 169,
+      "group_total": 33364,
+      "share": 0.0051
+    },
+    {
+      "loan_type": "Private",
+      "state": "ME",
+      "complaints": 153,
+      "group_total": 33364,
+      "share": 0.0046
+    },
+    {
+      "loan_type": "Private",
+      "state": "DE",
+      "complaints": 148,
+      "group_total": 33364,
+      "share": 0.0044
+    },
+    {
+      "loan_type": "Private",
+      "state": "AR",
+      "complaints": 134,
+      "group_total": 33364,
+      "share": 0.004
+    },
+    {
+      "loan_type": "Private",
+      "state": "WV",
+      "complaints": 134,
+      "group_total": 33364,
+      "share": 0.004
+    },
+    {
+      "loan_type": "Private",
+      "state": "NE",
+      "complaints": 131,
+      "group_total": 33364,
+      "share": 0.0039
+    },
+    {
+      "loan_type": "Private",
+      "state": "ID",
+      "complaints": 111,
+      "group_total": 33364,
+      "share": 0.0033
+    },
+    {
+      "loan_type": "Private",
+      "state": "HI",
+      "complaints": 102,
+      "group_total": 33364,
+      "share": 0.0031
+    },
+    {
+      "loan_type": "Private",
+      "state": "RI",
+      "complaints": 101,
+      "group_total": 33364,
+      "share": 0.003
+    },
+    {
+      "loan_type": "Private",
+      "state": "NM",
+      "complaints": 99,
+      "group_total": 33364,
+      "share": 0.003
+    },
+    {
+      "loan_type": "Private",
+      "state": "MT",
+      "complaints": 65,
+      "group_total": 33364,
+      "share": 0.0019
+    },
+    {
+      "loan_type": "Private",
+      "state": "PR",
+      "complaints": 63,
+      "group_total": 33364,
+      "share": 0.0019
+    },
+    {
+      "loan_type": "Private",
+      "state": "VT",
+      "complaints": 60,
+      "group_total": 33364,
+      "share": 0.0018
+    },
+    {
+      "loan_type": "Private",
+      "state": "SD",
+      "complaints": 55,
+      "group_total": 33364,
+      "share": 0.0016
+    },
+    {
+      "loan_type": "Private",
+      "state": "AK",
+      "complaints": 48,
+      "group_total": 33364,
+      "share": 0.0014
+    },
+    {
+      "loan_type": "Private",
+      "state": "ND",
+      "complaints": 36,
+      "group_total": 33364,
+      "share": 0.0011
+    },
+    {
+      "loan_type": "Private",
+      "state": "WY",
+      "complaints": 30,
+      "group_total": 33364,
+      "share": 0.0009
+    },
+    {
+      "loan_type": "Private",
+      "state": "AE",
+      "complaints": 14,
+      "group_total": 33364,
+      "share": 0.0004
+    },
+    {
+      "loan_type": "Private",
+      "state": "AP",
+      "complaints": 10,
+      "group_total": 33364,
+      "share": 0.0003
+    },
+    {
+      "loan_type": "Private",
+      "state": "GU",
+      "complaints": 7,
+      "group_total": 33364,
+      "share": 0.0002
+    },
+    {
+      "loan_type": "Private",
+      "state": "VI",
+      "complaints": 4,
+      "group_total": 33364,
+      "share": 0.0001
+    },
+    {
+      "loan_type": "Private",
+      "state": "MP",
+      "complaints": 3,
+      "group_total": 33364,
+      "share": 0.0001
+    },
+    {
+      "loan_type": "Private",
+      "state": "AS",
+      "complaints": 1,
+      "group_total": 33364,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Private",
+      "state": "UNITED STATES MINOR OUTLYING ISLANDS",
+      "complaints": 1,
+      "group_total": 33364,
+      "share": 0.0
+    }
+  ],
+  "q6_channel_mix_by_loan_type": [
+    {
+      "loan_type": "Federal",
+      "submitted_via": "Web",
+      "complaints": 83817,
+      "group_total": 88844,
+      "share": 0.9434
+    },
+    {
+      "loan_type": "Federal",
+      "submitted_via": "Phone",
+      "complaints": 2347,
+      "group_total": 88844,
+      "share": 0.0264
+    },
+    {
+      "loan_type": "Federal",
+      "submitted_via": "Referral",
+      "complaints": 1589,
+      "group_total": 88844,
+      "share": 0.0179
+    },
+    {
+      "loan_type": "Federal",
+      "submitted_via": "Postal mail",
+      "complaints": 959,
+      "group_total": 88844,
+      "share": 0.0108
+    },
+    {
+      "loan_type": "Federal",
+      "submitted_via": "Fax",
+      "complaints": 131,
+      "group_total": 88844,
+      "share": 0.0015
+    },
+    {
+      "loan_type": "Federal",
+      "submitted_via": "Email",
+      "complaints": 1,
+      "group_total": 88844,
+      "share": 0.0
+    },
+    {
+      "loan_type": "Private",
+      "submitted_via": "Web",
+      "complaints": 30156,
+      "group_total": 33364,
+      "share": 0.9038
+    },
+    {
+      "loan_type": "Private",
+      "submitted_via": "Referral",
+      "complaints": 1625,
+      "group_total": 33364,
+      "share": 0.0487
+    },
+    {
+      "loan_type": "Private",
+      "submitted_via": "Phone",
+      "complaints": 1067,
+      "group_total": 33364,
+      "share": 0.032
+    },
+    {
+      "loan_type": "Private",
+      "submitted_via": "Postal mail",
+      "complaints": 435,
+      "group_total": 33364,
+      "share": 0.013
+    },
+    {
+      "loan_type": "Private",
+      "submitted_via": "Fax",
+      "complaints": 81,
+      "group_total": 33364,
+      "share": 0.0024
+    }
+  ],
+  "q7_referral_interval_by_loan_type": [
+    {
+      "complaints": 88844,
+      "valid_intervals": 88844,
+      "negative_intervals": 0,
+      "missing_intervals": 0,
+      "max_days": 495,
+      "loan_type": "Federal",
+      "avg_days": 2.21,
+      "median_days": 0.0,
+      "p90_days": 4.0,
+      "same_day_share": 0.8427
+    },
+    {
+      "complaints": 33364,
+      "valid_intervals": 33364,
+      "negative_intervals": 0,
+      "missing_intervals": 0,
+      "max_days": 258,
+      "loan_type": "Private",
+      "avg_days": 2.29,
+      "median_days": 0.0,
+      "p90_days": 5.0,
+      "same_day_share": 0.7849
+    }
+  ],
+  "q8_companies_by_volume": [
+    {
+      "complaints": 29545,
+      "federal": 16238,
+      "private": 13307,
+      "timely_yes": 29543,
+      "timely_no": 2,
+      "company": "Navient Solutions, LLC.",
+      "timely_rate": 0.9999,
+      "avg_days_to_company": 1.21
+    },
+    {
+      "complaints": 25218,
+      "federal": 22946,
+      "private": 2272,
+      "timely_yes": 16321,
+      "timely_no": 8897,
+      "company": "MOHELA",
+      "timely_rate": 0.6472,
+      "avg_days_to_company": 1.32
+    },
+    {
+      "complaints": 16701,
+      "federal": 14511,
+      "private": 2190,
+      "timely_yes": 16654,
+      "timely_no": 47,
+      "company": "Nelnet, Inc.",
+      "timely_rate": 0.9972,
+      "avg_days_to_company": 1.42
+    },
+    {
+      "complaints": 11543,
+      "federal": 9460,
+      "private": 2083,
+      "timely_yes": 11535,
+      "timely_no": 8,
+      "company": "AES/PHEAA",
+      "timely_rate": 0.9993,
+      "avg_days_to_company": 1.32
+    },
+    {
+      "complaints": 8157,
+      "federal": 7885,
+      "private": 272,
+      "timely_yes": 8157,
+      "timely_no": 0,
+      "company": "Maximus Federal Services, Inc.",
+      "timely_rate": 1.0,
+      "avg_days_to_company": 4.94
+    },
+    {
+      "complaints": 6478,
+      "federal": 6241,
+      "private": 237,
+      "timely_yes": 4724,
+      "timely_no": 1754,
+      "company": "EdFinancial Services",
+      "timely_rate": 0.7292,
+      "avg_days_to_company": 2.29
+    },
+    {
+      "complaints": 3557,
+      "federal": 273,
+      "private": 3284,
+      "timely_yes": 3552,
+      "timely_no": 5,
+      "company": "SLM CORPORATION",
+      "timely_rate": 0.9986,
+      "avg_days_to_company": 2.21
+    },
+    {
+      "complaints": 3083,
+      "federal": 2980,
+      "private": 103,
+      "timely_yes": 0,
+      "timely_no": 3083,
+      "company": "Servicer under contract with Federal Student Aid",
+      "timely_rate": 0.0,
+      "avg_days_to_company": 8.01
+    },
+    {
+      "complaints": 1124,
+      "federal": 993,
+      "private": 131,
+      "timely_yes": 1111,
+      "timely_no": 13,
+      "company": "GREAT LAKES",
+      "timely_rate": 0.9884,
+      "avg_days_to_company": 2.29
+    },
+    {
+      "complaints": 1037,
+      "federal": 20,
+      "private": 1017,
+      "timely_yes": 1037,
+      "timely_no": 0,
+      "company": "DISCOVER BANK",
+      "timely_rate": 1.0,
+      "avg_days_to_company": 0.93
+    }
+  ]
+}

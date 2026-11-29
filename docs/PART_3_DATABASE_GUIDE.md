@@ -27,7 +27,7 @@ Expected: both services `running`, `Silo OK`, `{ ok: 1 }`.
 ```bash
 ./.venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
-Expected: 58 tests. Part 1: 26, Part 2: 3, Part 3: 29.
+Expected: 59 tests. Part 1: 26, Part 2: 3, Part 3: 30.
 Known: on a branch that combines Dimitri's latest Part 1 with Ayman's Part 2, one Part 1 test,
 `test_small_api_fixture_is_parseable`, fails. It expects `complaint_id` as a number, while the updated
 sample file stores it as text, as the real API does. That one assertion needs updating by its owner.
@@ -150,6 +150,16 @@ printjson(db.load_runs.find({}, {run_id:1, status:1, counts:1}).sort({finished_a
 "'
 ```
 Or connect MongoDB Compass to `mongodb://<user>:<password>@localhost:27017/?authSource=admin`.
+
+## 11. Export the evidence for the report
+
+```bash
+./.venv/Scripts/python.exe -m database.export_evidence
+git add docs/evidence/part3
+```
+Expected: `Evidence written to docs/evidence/part3` and 9 files listed. `data/` is not committed to
+Git, so this folder is where the report's figures (counts, load runs, queries, benchmark) are kept.
+Re-run it after any new load or benchmark.
 
 ## Operating
 
