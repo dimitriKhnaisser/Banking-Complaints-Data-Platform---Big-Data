@@ -76,6 +76,22 @@ a line `Published outputs: s3://raw/cfpb/processing/run_id=<id>/`. The first run
 It downloads the 5.9 GB CSV inside Docker, so it takes a while and needs free disk space.
 Proves: Part 2's Docker path, Silo input and the published handoff to Part 3.
 
+**Quick alternative (about 10 minutes, mostly the first image build):** Part 2's small demo publishes a run
+from the test fixtures. Load it into a **separate database** (`cfpb_demo`): `--source silo` takes the
+latest published run, which would otherwise replace the real data with the demo.
+
+```bash
+MSYS_NO_PATHCONV=1 docker compose --profile processing run --rm -v "$(pwd -W)/tests/fixtures:/fixtures:ro" processing --historical /fixtures/demo_historical.txt --api /fixtures/sample_api_response.json --output data/curated/feature-demo --publish
+./.venv/Scripts/python.exe -m database.load --source silo --db cfpb_demo
+./.venv/Scripts/python.exe -m database.load --source silo --db cfpb_demo --allow-failed-quality
+```
+Expected: Part 2 exits with code 2 because the demo deliberately rejects a record, but it still
+prints `Published outputs: s3://raw/cfpb/processing/run_id=<id>/`. The first load is refused
+(`LOAD STOPPED ... status is 'fail'`), which shows the quality gate working. The second loads the
+demo run from Silo with `spark_retained_count` = `mongodb_count` = 1. `MSYS_NO_PATHCONV=1` and
+`pwd -W` stop Git Bash from rewriting the container paths. Afterwards, remove the demo database:
+`./.venv/Scripts/python.exe -c "from database.config import get_client; get_client().drop_database('cfpb_demo')"`.
+
 ## 6. Part 3: load from Silo (the connected path)
 
 ```bash
@@ -125,7 +141,7 @@ comparison window).
 ## 10. Inspect MongoDB (brief demonstration step 6)
 
 ```bash
-docker compose exec mongodb sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --quiet cfpb --eval "
+docker compose exec mongodb sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --quiet cfpb --eval "
 printjson(db.getCollectionNames());
 printjson(db.complaints.getIndexes().map(i => i.name));
 printjson(db.complaint_stats_monthly.getIndexes().map(i => i.name));
@@ -145,7 +161,7 @@ Or connect MongoDB Compass to `mongodb://<user>:<password>@localhost:27017/?auth
 | Load a specific Spark run | `python -m database.load --source silo --run-id <id>` |
 | Load local Spark output | `python -m database.load --curated data/curated/cfpb` |
 | Rebuild aggregates and indexes only | rerun the load: unchanged complaints are not rewritten |
-| Reset only the serving database | `docker compose exec mongodb sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --quiet cfpb --eval "db.dropDatabase()"'`, then load again |
+| Reset only the serving database | `docker compose exec mongodb sh -c 'mongosh -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --quiet cfpb --eval "db.dropDatabase()"'`, then load again |
 
 Never run `docker compose down -v`: it deletes the Silo and MongoDB volumes, including raw data.
 
