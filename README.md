@@ -84,3 +84,92 @@ Use `--source silo` after Part 2 has run with `--publish`, or `--curated` to loa
 
 See [the database guide](database/README.md) for the collections, schema, data types, indexes and queries; [the Part 3 operating and verification guide](docs/PART_3_DATABASE_GUIDE.md) for step-by-step checks of Parts 1–3 together, recovery and troubleshooting; and [the Part 3 evidence folder](docs/evidence/part3/README.md) for the recorded load runs, query results, index measurements and sample documents.
 
+## Part 4 – Analytics
+
+The analytics layer analyzes the curated CFPB student-loan complaints dataset to compare federal, private, and non-federal student-loan complaints. It generates descriptive statistics and comparative metrics for complaint volumes, trends, reported issues, company responses, timely responses, referral intervals, geographic distributions, and submission channels.
+
+The analysis is implemented in `analytics/analysis.py` and reads the curated Parquet dataset from `data/curated/cfpb/curated/`. Python and Pandas are used to calculate the metrics and generate reproducible analytical outputs.
+
+The analysis covers five main questions:
+
+- How are complaints distributed across the three student-loan categories?
+- How have complaint volumes changed over time?
+- Which issues are most frequently reported?
+- How do company response classifications differ?
+- How do timely response rates, referral intervals, state distributions, and submission channels compare?
+
+Generated CSV outputs are stored in `analytics/outputs/`:
+
+```text
+00_category_summary.csv
+01_monthly_complaints.csv
+02_issue_distribution.csv
+03_company_responses.csv
+04_timely_response.csv
+05_referral_intervals.csv
+06_state_distribution.csv
+07_submission_channels.csv
+```
+
+Run the analytical workflow from the project root:
+
+```bat
+python analytics/analysis.py
+```
+
+Interpretation notes:
+
+- Complaint counts do not represent complaint rates among all borrowers.
+- Timely responses do not measure consumer satisfaction.
+- Company response classifications do not establish complaint resolution.
+- Receipt-to-referral intervals are not resolution times.
+- Historical coverage differs across loan categories.
+- Negative referral intervals and invalid state values are handled separately in the analysis.
+
+## Part 5 – Visualization and Delivery
+
+The visualization layer provides an interactive Streamlit dashboard for exploring CFPB student-loan complaints across federal, private, and non-federal categories.
+
+The dashboard is implemented in `analytics/dashboard.py` and uses Streamlit, Pandas, and Plotly. It currently reads the curated Parquet dataset directly from `data/curated/cfpb/curated/`.
+
+The dashboard provides the following views:
+
+- Overview: total complaints, timely responses, untimely responses, and timely response percentage.
+- Complaint trends: monthly complaint volumes by loan category.
+- Issue composition: distribution of reported complaint issues.
+- Geographic comparison: complaint distribution across states.
+- Company responses: comparison of company response classifications.
+- Timely responses: timely and untimely response comparisons.
+- Submission channels: distribution of complaint submission methods.
+
+Interactive filters are available for complaint receipt date, loan category, state, issue, submission channel, and company. Metrics and charts update according to the selected filters. Complaints with missing state values can be included or excluded.
+
+The dashboard also displays data freshness and quality information, including the ingestion date, latest complaint date, invalid state records, and negative referral intervals.
+
+Install the dashboard dependencies:
+
+```bat
+python -m pip install -r analytics/dashboard_requirements.txt
+```
+
+Run the dashboard from the project root:
+
+```bat
+python -m streamlit run analytics/dashboard.py
+```
+
+Open the local Streamlit URL displayed in the terminal, normally `http://localhost:8501`.
+
+Dashboard files:
+
+- `analytics/dashboard.py` – Streamlit dashboard.
+- `analytics/dashboard_requirements.txt` – Dashboard dependencies.
+- `analytics/analysis.py` – Analytical processing script.
+- `analytics/outputs/` – Generated analytical CSV outputs.
+- `data/curated/cfpb/curated/` – Curated Parquet dataset used by the dashboard.
+
+The current dataset was ingested on 2026-11-30 and contains complaints received through 2026-11-24. November 2026 is therefore an incomplete reporting month.
+
+The dashboard presents aggregated descriptive information. Complaint counts, timely responses, and company response classifications should not be interpreted as direct measures of borrower satisfaction or company service quality.
+
+The dashboard currently reads Parquet directly; MongoDB remains a separate serving layer.
