@@ -1,0 +1,1 @@
+{"started_at_utc": "2026-12-01T23:40:46.890005+00:00", "completed_at_utc": "2026-12-01T23:40:48.363556+00:00", "argv": ["--overlap-days", "0", "--start-date", "2026-12-01"], "outcome": "success", "error": null, "high_water_mark_before": null, "high_water_mark_after": "2026-12-01"}

@@ -1,0 +1,11 @@
+{
+  "high_water_mark": "2026-12-01",
+  "last_api_call_date_utc": "2026-12-01",
+  "last_api_call_at_utc": "2026-12-01T23:40:58.974181+00:00",
+  "last_requested_date_min": "2026-11-24",
+  "last_requested_date_max_inclusive": "2026-11-24",
+  "updated_at_utc": "2026-12-01T23:41:58.133496+00:00",
+  "last_successful_run_id": "20261201T234058Z-b7d71de5",
+  "last_successful_run_manifest": "data/raw/cfpb/api/ingest_date=2026-12-01/run_id=20261201T234058Z-b7d71de5/manifest.json",
+  "overlap_days": 0
+}

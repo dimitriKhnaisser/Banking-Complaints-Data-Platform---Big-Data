@@ -1,0 +1,315 @@
+{
+  "generated_at_utc": "2026-12-02T00:15:25.262237+00:00",
+  "input_count": 19596335,
+  "rejected_count": 0,
+  "filtered_out_count": 19459087,
+  "eligible_before_deduplication_count": 137248,
+  "duplicate_row_count": 3,
+  "duplicate_complaint_id_count": 3,
+  "conflicting_complaint_id_count": 0,
+  "retained_count": 137245,
+  "retained_duplicate_complaint_id_count": 0,
+  "retained_ids_unique": true,
+  "reconciliation": {
+    "expected_input_count": 19596335,
+    "accounted_for_count": 19596335,
+    "matches": true
+  },
+  "field_completeness": {
+    "date_received": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "product": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "sub_product": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "issue": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "sub_issue": {
+      "present": 131354,
+      "missing": 5891,
+      "completeness": 0.9570767605377245
+    },
+    "company": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "state": {
+      "present": 135940,
+      "missing": 1305,
+      "completeness": 0.9904914568836751
+    },
+    "zip_code": {
+      "present": 137193,
+      "missing": 52,
+      "completeness": 0.9996211155233342
+    },
+    "tags": {
+      "present": 14041,
+      "missing": 123204,
+      "completeness": 0.10230609493970637
+    },
+    "consumer_consent_provided": {
+      "present": 0,
+      "missing": 137245,
+      "completeness": 0.0
+    },
+    "submitted_via": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "date_sent_to_company": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "company_response_to_consumer": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "timely_response": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    },
+    "consumer_disputed": {
+      "present": 0,
+      "missing": 137245,
+      "completeness": 0.0
+    },
+    "consumer_complaint_narrative": {
+      "present": 0,
+      "missing": 137245,
+      "completeness": 0.0
+    },
+    "company_public_response": {
+      "present": 25023,
+      "missing": 112222,
+      "completeness": 0.18232358191555248
+    },
+    "complaint_id": {
+      "present": 137245,
+      "missing": 0,
+      "completeness": 1.0
+    }
+  },
+  "date_validity": {
+    "missing_complaint_id_count": 0,
+    "invalid_complaint_id_count": 0,
+    "invalid_date_received_count": 0,
+    "missing_date_received_count": 0,
+    "invalid_date_sent_to_company_count": 0,
+    "missing_date_sent_to_company_count": 0,
+    "negative_referral_interval_count": 225
+  },
+  "categorical_validity": {
+    "state": {
+      "count": 7,
+      "examples": [
+        {
+          "value": "UNITED STATES MINOR OUTLYING ISLANDS",
+          "count": 4
+        },
+        {
+          "value": "MH",
+          "count": 2
+        },
+        {
+          "value": "PW",
+          "count": 1
+        }
+      ]
+    },
+    "timely_response": {
+      "count": 0,
+      "examples": []
+    },
+    "consumer_disputed": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "category_consistency": {
+    "distinct_product_labels": 1,
+    "distinct_sub_product_labels": 3,
+    "distinct_issue_labels": 17,
+    "non_selected_product_retained_count": 0,
+    "source_combination_examples": [
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Received bad information about your loan",
+        "count": 19713
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Trouble with how payments are being handled",
+        "count": 18191
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Problem with customer service",
+        "count": 7100
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Struggling to repay your loan",
+        "sub_issue": "Problem with forgiveness, cancellation, or discharge",
+        "count": 5679
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Private student loan",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Received bad information about your loan",
+        "count": 4662
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Private student loan",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Trouble with how payments are being handled",
+        "count": 4056
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Need information about your loan balance or loan terms",
+        "count": 4018
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with your lender or servicer",
+        "sub_issue": "Don't agree with the fees charged",
+        "count": 3908
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Non-federal student loan",
+        "issue_source": "Repaying your loan",
+        "sub_issue": null,
+        "count": 3820
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Incorrect information on your report",
+        "sub_issue": "Account status incorrect",
+        "count": 3498
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Private student loan",
+        "issue_source": "Struggling to repay your loan",
+        "sub_issue": "Can't get other flexible options for repaying your loan",
+        "count": 3359
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Non-federal student loan",
+        "issue_source": "Dealing with my lender or servicer",
+        "sub_issue": "Trouble with how payments are handled",
+        "count": 3278
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Struggling to repay your loan",
+        "sub_issue": "Can't get other flexible options for repaying your loan",
+        "count": 2837
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Non-federal student loan",
+        "issue_source": "Can't repay my loan",
+        "sub_issue": "Can't decrease my monthly payments",
+        "count": 2738
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Non-federal student loan",
+        "issue_source": "Can't repay my loan",
+        "sub_issue": "Can't get flexible payment options",
+        "count": 2381
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with my lender or servicer",
+        "sub_issue": "Trouble with how payments are handled",
+        "count": 2379
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Incorrect information on your report",
+        "sub_issue": "Account information incorrect",
+        "count": 2131
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Dealing with my lender or servicer",
+        "sub_issue": "Received bad information about my loan",
+        "count": 2005
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Federal student loan servicing",
+        "issue_source": "Struggling to repay your loan",
+        "sub_issue": "Problem with your payment plan",
+        "count": 1997
+      },
+      {
+        "product_source": "Student loan",
+        "sub_product_source": "Private student loan",
+        "issue_source": "Struggling to repay your loan",
+        "sub_issue": "Problem lowering your monthly payments",
+        "count": 1973
+      }
+    ]
+  },
+  "freshness": {
+    "latest_date_received": "2026-11-30",
+    "lag_days": 1,
+    "latest_successful_ingestion_utc": "2026-12-01T23:41:58.133496+00:00",
+    "serving_refresh_utc": null
+  },
+  "thresholds": {
+    "failure": {
+      "maximum_rejected_rate": 0.05,
+      "retained_duplicate_ids": 0
+    },
+    "warning": {
+      "minimum_required_field_completeness": 0.8,
+      "maximum_freshness_lag_days": 7
+    }
+  },
+  "failures": [],
+  "warnings": [
+    "suspicious_records_present"
+  ],
+  "status": "warning"
+}

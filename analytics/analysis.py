@@ -1,4 +1,6 @@
 
+import argparse
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -9,9 +11,39 @@ import pandas as pd
 # ============================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-INPUT_PATH = PROJECT_ROOT / "data" / "curated" / "cfpb" / "curated"
-OUTPUT_DIR = PROJECT_ROOT / "analytics" / "outputs"
+# Use the same team rules as the MongoDB serving layer (Part 3), so the
+# analysis, the database and the dashboard report the same numbers:
+# - loan_type: "Non-federal student loan" is counted as Private;
+# - issue_group: merges issue labels that CFPB renamed over time;
+# - comparisons start in February 2016 (no federal complaints before then).
+from database.queries import COMPARISON_START  # noqa: E402
+from database.schema import issue_group, loan_type  # noqa: E402
+
+parser = argparse.ArgumentParser(description="Student loan complaint analysis")
+parser.add_argument(
+    "--full-history",
+    action="store_true",
+    help=f"Include complaints before {COMPARISON_START}",
+)
+parser.add_argument(
+    "--input",
+    default=PROJECT_ROOT / "data" / "curated" / "cfpb" / "curated",
+    type=Path,
+    help="Curated Parquet folder (default: data/curated/cfpb/curated)",
+)
+parser.add_argument(
+    "--output",
+    default=PROJECT_ROOT / "analytics" / "outputs",
+    type=Path,
+    help="Folder for the CSV outputs (default: analytics/outputs)",
+)
+args = parser.parse_args()
+
+INPUT_PATH = args.input
+OUTPUT_DIR = args.output
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -82,16 +114,37 @@ print(f"Unexpected loan categories: {unexpected}")
 if df["date_received"].isna().any():
     raise ValueError("Invalid receipt dates detected.")
 
+df["loan_type"] = df["sub_product"].map(loan_type)
+df["issue_group"] = df["issue"].map(issue_group)
+
+print("\nLoan type mapping (sub-product -> loan type):")
+print(
+    df.groupby(["sub_product", "loan_type"], dropna=False)["complaint_id"]
+    .nunique()
+    .to_string()
+)
+
+if not args.full_history:
+    before = len(df)
+    df = df[df["year_month"] >= COMPARISON_START].copy()
+    print(
+        f"\nComparison window starts {COMPARISON_START}: "
+        f"{before - len(df):,} earlier complaints excluded "
+        "(use --full-history to include them)."
+    )
+
+print(f"Records analysed: {len(df):,}")
+
 
 # ============================================================
 # 4. QUESTION 1: COMPLAINT TRENDS
 # ============================================================
 
 monthly = (
-    df.groupby(["year_month", "sub_product"])["complaint_id"]
+    df.groupby(["year_month", "loan_type"])["complaint_id"]
     .nunique()
     .reset_index(name="complaint_count")
-    .sort_values(["year_month", "sub_product"])
+    .sort_values(["year_month", "loan_type"])
 )
 
 monthly.to_csv(
@@ -104,28 +157,37 @@ monthly.to_csv(
 # 5. QUESTION 2: ISSUE DISTRIBUTION
 # ============================================================
 
-issues = (
-    df.groupby(["sub_product", "issue"])["complaint_id"]
-    .nunique()
-    .reset_index(name="complaint_count")
-)
+def issue_share(issue_field):
+    issues = (
+        df.groupby(["loan_type", issue_field])["complaint_id"]
+        .nunique()
+        .reset_index(name="complaint_count")
+    )
 
-issues["category_total"] = (
-    issues.groupby("sub_product")["complaint_count"]
-    .transform("sum")
-)
+    issues["category_total"] = (
+        issues.groupby("loan_type")["complaint_count"]
+        .transform("sum")
+    )
 
-issues["percentage"] = (
-    issues["complaint_count"] / issues["category_total"] * 100
-)
+    issues["percentage"] = (
+        issues["complaint_count"] / issues["category_total"] * 100
+    )
 
-issues = issues.sort_values(
-    ["sub_product", "complaint_count"],
-    ascending=[True, False],
-)
+    return issues.sort_values(
+        ["loan_type", "complaint_count"],
+        ascending=[True, False],
+    )
 
-issues.to_csv(
+
+# Issue groups (renamed CFPB labels merged), as in MongoDB and the dashboard.
+issue_share("issue_group").to_csv(
     OUTPUT_DIR / "02_issue_distribution.csv",
+    index=False,
+)
+
+# Original CFPB issue labels, for drill-down.
+issue_share("issue").to_csv(
+    OUTPUT_DIR / "02b_issue_distribution_detailed.csv",
     index=False,
 )
 
@@ -141,14 +203,14 @@ responses = (
         ].fillna("Missing")
     )
     .groupby(
-        ["sub_product", "company_response_to_consumer"]
+        ["loan_type", "company_response_to_consumer"]
     )["complaint_id"]
     .nunique()
     .reset_index(name="complaint_count")
 )
 
 responses["category_total"] = (
-    responses.groupby("sub_product")["complaint_count"]
+    responses.groupby("loan_type")["complaint_count"]
     .transform("sum")
 )
 
@@ -173,7 +235,7 @@ valid_timely = df[
 
 timely = (
     valid_timely.groupby(
-        ["sub_product", "timely_response"]
+        ["loan_type", "timely_response"]
     )["complaint_id"]
     .nunique()
     .unstack(fill_value=0)
@@ -204,7 +266,7 @@ valid_intervals = df[
 ].copy()
 
 intervals = (
-    valid_intervals.groupby("sub_product")["days_to_company"]
+    valid_intervals.groupby("loan_type")["days_to_company"]
     .agg(
         valid_records="count",
         mean_days="mean",
@@ -225,26 +287,34 @@ intervals.to_csv(
 # 9. SUPPORTING ANALYSIS: STATE AND CHANNEL
 # ============================================================
 
-
-# ============================================================
-# 9. SUPPORTING ANALYSIS: STATE AND CHANNEL
-# ============================================================
-
 # STATE DISTRIBUTION
-# Exclude missing and invalid state values.
-valid_states = df[
-    df["state"].notna()
-    & (df["suspicious_reason"] != "invalid_state")
-].copy()
+# Keep only valid US state and territory codes (same reference list as the
+# Spark job and the dashboard). Checking the value itself also catches records
+# whose suspicious_reason combines several reasons, such as
+# "invalid_state;negative_referral_interval".
+STATE_CODES = set(
+    "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH "
+    "NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AS GU MP PR VI AA AE AP".split()
+)
+
+valid_states = df[df["state"].isin(STATE_CODES)].copy()
+
+missing_state_count = df["state"].isna().sum()
+invalid_state_count = len(df) - len(valid_states) - missing_state_count
+
+print(
+    f"\nState distribution excludes {missing_state_count:,} complaints "
+    f"with no state and {invalid_state_count:,} with an invalid state value."
+)
 
 state_distribution = (
-    valid_states.groupby(["sub_product", "state"])["complaint_id"]
+    valid_states.groupby(["loan_type", "state"])["complaint_id"]
     .nunique()
     .reset_index(name="complaint_count")
 )
 
 state_distribution["category_total"] = (
-    state_distribution.groupby("sub_product")["complaint_count"]
+    state_distribution.groupby("loan_type")["complaint_count"]
     .transform("sum")
 )
 
@@ -260,7 +330,7 @@ state_distribution.to_csv(
 
 print("\nGeographic data validation:")
 print(
-    valid_states.groupby("sub_product")["complaint_id"]
+    valid_states.groupby("loan_type")["complaint_id"]
     .nunique()
     .to_string()
 )
@@ -268,13 +338,13 @@ print(
 
 # SUBMISSION CHANNEL DISTRIBUTION
 channels = (
-    df.groupby(["sub_product", "submitted_via"])["complaint_id"]
+    df.groupby(["loan_type", "submitted_via"])["complaint_id"]
     .nunique()
     .reset_index(name="complaint_count")
 )
 
 channels["category_total"] = (
-    channels.groupby("sub_product")["complaint_count"]
+    channels.groupby("loan_type")["complaint_count"]
     .transform("sum")
 )
 
@@ -294,7 +364,7 @@ channels.to_csv(
 # ============================================================
 
 summary = (
-    df.groupby("sub_product")["complaint_id"]
+    df.groupby("loan_type")["complaint_id"]
     .nunique()
     .reset_index(name="distinct_complaints")
 )

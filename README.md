@@ -1,20 +1,45 @@
 # Banking Complaints Data Platform
 
-Data platform for the CFPB Consumer Complaint Database. The acquisition layer keeps the full historical source and incremental API responses in raw form; subject filtering and analytics belong in later processing stages.
+Data platform for the CFPB Consumer Complaint Database. Our group compares federal and private student-loan complaints.
+
+The platform downloads the full historical file and collects new complaints from the CFPB API every 24 hours. Raw files are stored in MinIO, cleaned with Spark, loaded into MongoDB and shown in a Streamlit dashboard.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  CFPB[CFPB historical ZIP and search API] --> Python[Python acquisition]
+  CFPB[CFPB historical ZIP and search API] --> Python[Python acquisition, scheduled every 24 h]
   Python --> Local[data/raw/cfpb]
   Local --> MinIO[MinIO raw bucket]
-  MinIO --> Spark[Spark processing, later stage]
-  Spark --> MongoDB[MongoDB serving store, later stage]
-  MongoDB --> Dashboard[Dashboard, later stage]
+  MinIO --> Spark[Spark processing and quality checks]
+  Spark --> MongoDB[MongoDB serving store]
+  MongoDB --> Dashboard[Streamlit dashboard]
+  Spark --> Analysis[Analysis script and CSV outputs]
 ```
 
 Historical files are downloaded as a stream and extracted/count-checked with streaming I/O. Incremental API results are kept as page-level JSON files with run manifests and a high-water mark. Both paths upload to the existing S3-compatible MinIO service.
+
+## Running the platform with Docker
+
+First copy `.env.example` to `.env` and fill in your local passwords.
+
+Start MinIO, MongoDB and the dashboard with one command:
+
+```bat
+docker compose up -d
+```
+
+The dashboard opens at `http://localhost:8501`.
+
+The other steps are started only when needed:
+
+| Step | Command |
+|---|---|
+| Run Spark processing (Part 2) | `docker compose --profile processing run --rm processing` |
+| Load MongoDB from the latest Spark run (Part 3) | `docker compose --profile load run --rm loader` |
+| Start the 24-hour API collection (Part 1) | `docker compose --profile scheduler up -d scheduler` |
+| Stop everything | `docker compose --profile scheduler down` |
+| Reset all data (deletes the MinIO and MongoDB volumes) | `docker compose --profile scheduler down -v` |
 
 ## Quick start (Windows CMD)
 
@@ -25,7 +50,7 @@ python -m pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Edit `.env` with local credentials before starting Docker. Existing `.env` files are private and must not be committed.
+Edit `.env` with local credentials before starting Docker. Existing `.env` files are private and must not be committed. All settings are listed in [config/README.md](config/README.md).
 
 ```bat
 docker compose up -d minio mongodb
@@ -52,13 +77,47 @@ python ingestion/run_incremental.py --start-date 2026-11-19 --end-date 2026-11-1
 
 Subsequent runs read `data/raw/cfpb/api/high_water_mark.json` and start from the last successfully queried date by default. The checkpoint also records when the last API call succeeded and is updated only after the raw run uploads. The CFPB filter works by calendar date, so the saved boundary date is included and may be fetched again. Use `--overlap-days 7` when you want a wider late-arrival check; that intentionally repeats more raw records. Spark should deduplicate by complaint ID in curated data.
 
-Run offline acquisition tests with `python -m unittest discover -s tests -v` (or `python -m pytest`).
+### Scheduled collection
+
+`ingestion/scheduler.py` calls the same incremental runner every 24 hours, with a 1-day overlap. A scheduled run and a manual run therefore use the same code.
+
+If a run fails, the high-water mark does not move. The next run tries the same dates again, and the scheduler keeps running.
+
+Each run is written to `data/raw/cfpb/api/scheduler_log.jsonl` with its start and end time, outcome, and the high-water mark before and after.
+
+```bat
+python -m ingestion.scheduler --once
+python -m ingestion.scheduler --interval-hours 24
+```
+
+The very first run needs `--start-date YYYY-MM-DD` (or `INGEST_START_DATE` in `.env`), because no high-water mark exists yet. In Docker, start it with `docker compose --profile scheduler up -d scheduler`.
+
+The historical download also resumes after a dropped connection. It keeps the part already downloaded and asks the server for the rest. This was added after the download failed several times on a slow connection.
+
+## Tests
+
+Run all tests with `python -m unittest discover -s tests -v` (or `python -m pytest`). Tests are skipped when a package or service they need is missing.
+
+| Test file | What it checks | What it needs |
+|---|---|---|
+| `test_acquisition.py` | Historical download and resume, API paging, retries, checkpoints, uploads | Root `requirements.txt` |
+| `test_scheduler.py` | Scheduled runs, first run, failed runs, run log | Root `requirements.txt` |
+| `test_processing.py` | Spark parsing, validation, deduplication, failed API runs, quality report history | PySpark and Java (run it in the processing container) |
+| `test_database.py` | MongoDB loading, upserts, indexes, queries | `database/requirements.txt` and MongoDB |
+| `test_analytics.py` | Analysis outputs, loan types, invalid states, timely rate, intervals | pandas and `database/requirements.txt` |
+| `test_dashboard.py` | Charts, empty filters, database down, empty database, reset button | `dashboard/requirements.txt` |
+
+To run the Spark tests inside the processing container:
+
+```bat
+docker compose --profile processing run --rm --no-deps -v "%cd%/tests:/app/tests" --entrypoint python processing -m unittest discover -s tests -p test_processing.py -v
+```
 
 See [the acquisition implementation guide](docs/acquisition/ACQUISITION_IMPLEMENTATION_GUIDE.md) for implementation details and [the acceptance test runbook](docs/acquisition/PERSON_1_ACCEPTANCE_TEST_RUNBOOK.md) for the plain-language handoff, current checkpoint, manual run steps and verified results.
 
 ## Spark processing
 
-Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. To run it in Docker and publish a versioned copy to Silo, start Docker Desktop and run `docker compose up -d minio` followed by `docker compose --profile processing run --rm processing`. See [the processing guide](processing/README.md) for prerequisites, inspecting results in Silo, a small demo, and filter options.
+Part 2's PySpark job reads the historical CSV and incremental API page layouts produced by acquisition, then writes curated Parquet, aggregates, quarantine records and a JSON quality report. Each run's quality report is also kept in `data/quality/run_id=.../` and in MinIO under `cfpb/quality/run_id=.../`. Pages from failed API runs are not processed. To run it in Docker and publish a versioned copy to Silo, start Docker Desktop and run `docker compose up -d minio` followed by `docker compose --profile processing run --rm processing`. See [the processing guide](processing/README.md) for prerequisites, inspecting results in Silo, a small demo, and filter options.
 
 For a complete Windows walkthrough of a fresh environment, ingestion, processing and verification, see [the Parts 1 and 2 setup guide](docs/PART_1_AND_2_SETUP_GUIDE.md).
 
@@ -86,24 +145,31 @@ See [the database guide](database/README.md) for the collections, schema, data t
 
 ## Part 4 – Analytics
 
-The analytics layer analyzes the curated CFPB student-loan complaints dataset to compare federal, private, and non-federal student-loan complaints. It generates descriptive statistics and comparative metrics for complaint volumes, trends, reported issues, company responses, timely responses, referral intervals, geographic distributions, and submission channels.
+The analytics layer analyzes the curated CFPB student-loan complaints dataset to compare federal and private student-loan complaints. It generates descriptive statistics and comparative metrics for complaint volumes, trends, reported issues, company responses, timely responses, referral intervals, geographic distributions, and submission channels.
 
 The analysis is implemented in `analytics/analysis.py` and reads the curated Parquet dataset from `data/curated/cfpb/curated/`. Python and Pandas are used to calculate the metrics and generate reproducible analytical outputs.
 
+The analysis uses the same team rules as the MongoDB layer (Part 3), so the analysis, the database and the dashboard give the same numbers:
+
+- "Non-federal student loan" is counted as Private (`loan_type`).
+- CFPB issue labels that were renamed over time are grouped together (`issue_group`).
+- Comparisons start in February 2016, because CFPB published no federal student-loan complaints before then.
+
 The analysis covers five main questions:
 
-- How are complaints distributed across the three student-loan categories?
+- How are complaints distributed between federal and private student loans?
 - How have complaint volumes changed over time?
 - Which issues are most frequently reported?
 - How do company response classifications differ?
 - How do timely response rates, referral intervals, state distributions, and submission channels compare?
 
-Generated CSV outputs are stored in `analytics/outputs/`:
+Generated CSV outputs are stored in `analytics/outputs/`. They are committed to Git as evidence, because they only contain totals and no individual complaints:
 
 ```text
 00_category_summary.csv
 01_monthly_complaints.csv
 02_issue_distribution.csv
+02b_issue_distribution_detailed.csv
 03_company_responses.csv
 04_timely_response.csv
 05_referral_intervals.csv
@@ -111,11 +177,14 @@ Generated CSV outputs are stored in `analytics/outputs/`:
 07_submission_channels.csv
 ```
 
-Run the analytical workflow from the project root:
+Run the analytical workflow from the project root. It needs pandas and the Part 3 packages:
 
 ```bat
+python -m pip install pandas -r database/requirements.txt
 python analytics/analysis.py
 ```
+
+Add `--full-history` to include complaints received before February 2016.
 
 Interpretation notes:
 
@@ -123,53 +192,57 @@ Interpretation notes:
 - Timely responses do not measure consumer satisfaction.
 - Company response classifications do not establish complaint resolution.
 - Receipt-to-referral intervals are not resolution times.
-- Historical coverage differs across loan categories.
+- Historical coverage differs across loan types; federal complaints start in February 2016.
 - Negative referral intervals and invalid state values are handled separately in the analysis.
 
 ## Part 5 – Visualization and Delivery
 
-The visualization layer provides an interactive Streamlit dashboard for exploring CFPB student-loan complaints across federal, private, and non-federal categories.
+The visualization layer provides an interactive Streamlit dashboard for exploring CFPB student-loan complaints across federal and private student loans.
 
-The dashboard is implemented in `analytics/dashboard.py` and uses Streamlit, Pandas, and Plotly. It currently reads the curated Parquet dataset directly from `data/curated/cfpb/curated/`.
+The dashboard is implemented in `dashboard/app.py` and uses Streamlit, Pandas, and Plotly. It reads its data from MongoDB (Part 3) and uses the queries in `database/queries.py`, so the dashboard and the database always show the same numbers.
+
+Most charts read the `complaint_stats_monthly` collection. The company filter, the company table and the referral-interval table read the `complaints` collection.
 
 The dashboard provides the following views:
 
 - Overview: total complaints, timely responses, untimely responses, and timely response percentage.
-- Complaint trends: monthly complaint volumes by loan category.
-- Issue composition: distribution of reported complaint issues.
-- Geographic comparison: complaint distribution across states.
-- Company responses: comparison of company response classifications.
-- Timely responses: timely and untimely response comparisons.
-- Submission channels: distribution of complaint submission methods.
+- Complaint trends: monthly complaint volumes by loan type, with incomplete months marked, and year-on-year change.
+- Issue composition: issue-group share within each loan type, with the original CFPB labels available.
+- Geographic comparison: top 15 states, with missing and invalid state values counted separately.
+- Company responses: response category shares by loan type.
+- Timely responses: timely response rate by loan type.
+- Processing lag: days from CFPB receipt to referral to the company.
+- Submission channels: channel shares by loan type.
+- Companies: companies with the most published complaints (not a quality ranking).
 
-Interactive filters are available for complaint receipt date, loan category, state, issue, submission channel, and company. Metrics and charts update according to the selected filters. Complaints with missing state values can be included or excluded.
+Interactive filters are available for the receipt period (by month), loan type, state, issue group, submission channel, and company. An empty filter means "all". Metrics and charts update according to the selected filters.
 
-The dashboard also displays data freshness and quality information, including the ingestion date, latest complaint date, invalid state records, and negative referral intervals.
+The dashboard also displays data freshness and quality information from the latest load in `load_runs`: the latest complaint date, when the database was last refreshed, the last raw ingestion, the Spark quality status and field completeness.
 
-Install the dashboard dependencies:
+If MongoDB is not running or is empty, the dashboard shows a message explaining what to do instead of an error.
+
+Start MongoDB and load the data first (see Part 3), then install the dashboard dependencies:
 
 ```bat
-python -m pip install -r analytics/dashboard_requirements.txt
+docker compose up -d mongodb
+python -m database.load --curated data/curated/cfpb
+python -m pip install -r dashboard/requirements.txt
 ```
 
 Run the dashboard from the project root:
 
 ```bat
-python -m streamlit run analytics/dashboard.py
+python -m streamlit run dashboard/app.py
 ```
 
-Open the local Streamlit URL displayed in the terminal, normally `http://localhost:8501`.
+Open the local Streamlit URL displayed in the terminal, normally `http://localhost:8501`. The dashboard uses the same `.env` MongoDB settings as Part 3.
+
+The dashboard also starts in Docker with `docker compose up -d`.
 
 Dashboard files:
 
-- `analytics/dashboard.py` – Streamlit dashboard.
-- `analytics/dashboard_requirements.txt` – Dashboard dependencies.
-- `analytics/analysis.py` – Analytical processing script.
-- `analytics/outputs/` – Generated analytical CSV outputs.
-- `data/curated/cfpb/curated/` – Curated Parquet dataset used by the dashboard.
-
-The current dataset was ingested on 2026-11-30 and contains complaints received through 2026-11-24. November 2026 is therefore an incomplete reporting month.
+- `dashboard/app.py` – Streamlit dashboard.
+- `dashboard/requirements.txt` – Dashboard dependencies.
+- `dashboard/README.md` – Dashboard operating guide.
 
 The dashboard presents aggregated descriptive information. Complaint counts, timely responses, and company response classifications should not be interpreted as direct measures of borrower satisfaction or company service quality.
-
-The dashboard currently reads Parquet directly; MongoDB remains a separate serving layer.

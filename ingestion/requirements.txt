@@ -1,0 +1,5 @@
+# Part 1 (acquisition) dependencies, used by the scheduler Docker image.
+# Locally, the root requirements.txt already includes these pins.
+requests==2.34.2
+boto3==1.44.1
+python-dotenv==1.2.4

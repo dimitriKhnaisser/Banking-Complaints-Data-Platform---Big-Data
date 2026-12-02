@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -42,6 +43,22 @@ class FakeResponse:
         if self._json_error:
             raise self._json_error
         return self._payload
+
+
+class FakeStreamResponse(FakeResponse):
+    """Archive response with HTTP headers that can drop the connection part-way through."""
+
+    def __init__(self, body, status=200, headers=None, drop_after=None):
+        super().__init__(body=body, status=status)
+        self.headers = headers or {}
+        self.drop_after = drop_after
+
+    def iter_content(self, chunk_size):
+        if self.drop_after is None:
+            yield self.content
+            return
+        yield self.content[:self.drop_after]
+        raise requests.ConnectionError("connection dropped")
 
 
 class FakeSession:
@@ -221,6 +238,68 @@ class AcquisitionTests(unittest.TestCase):
             self.assertEqual(info["retry_count"], 1)
             self.assertEqual((Path(temporary) / "complaints.csv.zip").read_bytes(), b"retried")
 
+    def test_historical_download_resumes_after_dropped_connection(self):
+        archive = b"0123456789" * 10
+        session = FakeSession([
+            FakeStreamResponse(archive, headers={"ETag": '"v1"', "Content-Length": "100"}, drop_after=40),
+            FakeStreamResponse(archive[40:], status=206,
+                               headers={"Content-Range": "bytes 40-99/100", "Content-Length": "60"}),
+        ])
+        with tempfile.TemporaryDirectory() as temporary, patch("ingestion.full_load.time.sleep"):
+            info = full_load.download(Path(temporary), session=session)
+            self.assertEqual((Path(temporary) / "complaints.csv.zip").read_bytes(), archive)
+            self.assertFalse((Path(temporary) / "complaints.csv.zip.part").exists())
+            self.assertFalse((Path(temporary) / "complaints.csv.zip.part.json").exists())
+        # The second request asks only for the missing bytes of the same archive version.
+        self.assertEqual(session.calls[1][1]["headers"], {"Range": "bytes=40-", "If-Range": '"v1"'})
+        self.assertEqual(info["resumed_count"], 1)
+        self.assertEqual(info["size_bytes"], 100)
+        self.assertEqual(info["sha256"], hashlib.sha256(archive).hexdigest())
+
+    def test_historical_download_restarts_when_archive_changed(self):
+        old, new = b"old-archive-bytes", b"new archive, published later"
+        session = FakeSession([
+            FakeStreamResponse(old, headers={"ETag": '"v1"'}, drop_after=5),
+            # If-Range does not match any more, so the server sends the whole new archive.
+            FakeStreamResponse(new, headers={"ETag": '"v2"'}),
+        ])
+        with tempfile.TemporaryDirectory() as temporary, patch("ingestion.full_load.time.sleep"):
+            info = full_load.download(Path(temporary), session=session)
+            self.assertEqual((Path(temporary) / "complaints.csv.zip").read_bytes(), new)
+        self.assertEqual(info["resumed_count"], 0)
+        self.assertEqual(info["sha256"], hashlib.sha256(new).hexdigest())
+
+    def test_historical_download_without_validator_does_not_resume(self):
+        archive = b"archive without etag"
+        session = FakeSession([
+            FakeStreamResponse(archive, drop_after=6),
+            FakeStreamResponse(archive),
+        ])
+        with tempfile.TemporaryDirectory() as temporary, patch("ingestion.full_load.time.sleep"):
+            full_load.download(Path(temporary), session=session)
+            self.assertEqual((Path(temporary) / "complaints.csv.zip").read_bytes(), archive)
+        self.assertEqual(session.calls[1][1]["headers"], {})
+
+    def test_historical_download_detects_short_transfer(self):
+        archive = b"x" * 50
+        session = FakeSession([
+            FakeStreamResponse(archive[:30], headers={"ETag": '"v1"', "Content-Length": "50"}),
+            FakeStreamResponse(archive[30:], status=206,
+                               headers={"Content-Range": "bytes 30-49/50", "Content-Length": "20"}),
+        ])
+        with tempfile.TemporaryDirectory() as temporary, patch("ingestion.full_load.time.sleep"):
+            info = full_load.download(Path(temporary), session=session)
+            self.assertEqual((Path(temporary) / "complaints.csv.zip").read_bytes(), archive)
+        self.assertEqual(info["resumed_count"], 1)
+
+    def test_historical_download_gives_up_after_attempts_without_progress(self):
+        session = FakeSession([requests.Timeout("stalled")] * full_load.MAX_ATTEMPTS)
+        with tempfile.TemporaryDirectory() as temporary, patch("ingestion.full_load.time.sleep"):
+            with self.assertRaises(RuntimeError):
+                full_load.download(Path(temporary), session=session)
+            self.assertEqual(list(Path(temporary).iterdir()), [])
+        self.assertEqual(len(session.calls), full_load.MAX_ATTEMPTS)
+
     def test_extract_counts_records_and_uses_ingest_date(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
@@ -365,7 +444,8 @@ class AcquisitionTests(unittest.TestCase):
         response = json.loads(fixture.read_text(encoding="utf-8"))
         hits, total = incremental_api.extract_hits(response)
         self.assertEqual(total, 1)
-        self.assertEqual(hits[0]["_source"]["complaint_id"], 9000000001)
+        # The live CFPB API returns complaint_id as a string; raw pages keep it unchanged.
+        self.assertEqual(hits[0]["_source"]["complaint_id"], "9000000001")
 
     def test_minio_upload_skips_identical_object_on_rerun(self):
         with tempfile.TemporaryDirectory() as temporary:

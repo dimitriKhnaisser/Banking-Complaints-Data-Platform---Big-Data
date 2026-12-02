@@ -1,0 +1,13 @@
+loan_type,company_response_to_consumer,complaint_count,category_total,percentage
+Federal,Closed,56,88900,0.06299212598425197
+Federal,Closed with explanation,74236,88900,83.50506186726659
+Federal,Closed with monetary relief,874,88900,0.983127109111361
+Federal,Closed with non-monetary relief,3994,88900,4.492688413948256
+Federal,In progress,1094,88900,1.2305961754780652
+Federal,Untimely response,8646,88900,9.725534308211474
+Private,Closed,38,33384,0.1138269829858615
+Private,Closed with explanation,30937,33384,92.67014138509465
+Private,Closed with monetary relief,615,33384,1.8421998562185478
+Private,Closed with non-monetary relief,1342,33384,4.019889767553319
+Private,In progress,132,33384,0.39539899352983465
+Private,Untimely response,320,33384,0.958543014617781

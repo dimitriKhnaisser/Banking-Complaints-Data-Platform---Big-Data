@@ -1,0 +1,10 @@
+{
+  "source_url": "https://files.consumerfinance.gov/ccdb/complaints.csv.zip",
+  "http_status": 206,
+  "attempt_count": 2,
+  "retry_count": 1,
+  "resumed_count": 1,
+  "downloaded_at_utc": "2026-12-01T23:39:06.858315+00:00",
+  "size_bytes": 373626317,
+  "sha256": "697c09978db5b775d2eb7de65d29ea2b5882d00bfefd444e45e14e0f24ab7665"
+}

@@ -118,29 +118,43 @@ Output: `07_submission_channels.csv`
 
 ## 7. Key Analytical Results
 
-The analysed dataset contains **137,195 complaints**.
+The results below come from the historical file downloaded on 1 December 2026 and the API run for 24 November 2026. The latest complaint is from 30 November 2026.
 
-| Student loan category | Complaints | Percentage |
-|---|---:|---:|
-| Federal student loan servicing | 88,860 | 64.77% |
-| Private student loan | 26,053 | 18.99% |
-| Non-federal student loan | 22,282 | 16.24% |
-| **Total** | **137,195** | **100%** |
+The same numbers appear in MongoDB and in the dashboard.
+
+The curated dataset contains **137,245 student-loan complaints**.
+
+Comparisons start in February 2016. This excludes 14,961 earlier complaints, which are all private loans, because CFPB published no federal complaints before then. The analysed dataset therefore contains **122,284 complaints**.
+
+| Loan type | CFPB sub-products | Complaints | Percentage |
+|---|---|---:|---:|
+| Federal | Federal student loan servicing | 88,900 | 72.70% |
+| Private | Private student loan; Non-federal student loan | 33,384 | 27.30% |
+| **Total** | | **122,284** | **100%** |
 
 ### 7.1 Timely Responses
 
-- Timely responses: 121,938
-- Untimely responses: 15,257
-- Overall timely response rate: 88.88%
+| Loan type | Timely | Untimely | Timely rate |
+|---|---:|---:|---:|
+| Federal | 74,505 | 14,395 | 83.81% |
+| Private | 32,685 | 699 | 97.91% |
+| **Overall** | **107,190** | **15,094** | **87.66%** |
 
-### 7.2 Federal Student Loan Findings
+### 7.2 Issues and Company Responses
 
-- Most common issue: Dealing with your lender or servicer.
-- Number of complaints for this issue: 53,693.
-- Share of federal complaints: 60.42%.
-- Most common company response: Closed with explanation.
-- Number of complaints with this response: 74,188.
-- Share of federal complaints: 83.49%.
+| Loan type | Most common issue group | Share | Most common response | Share |
+|---|---|---:|---|---:|
+| Federal | Dealing with lender or servicer (61,375) | 69.04% | Closed with explanation (74,236) | 83.51% |
+| Private | Dealing with lender or servicer (19,003) | 56.92% | Closed with explanation (30,937) | 92.67% |
+
+### 7.3 Receipt-to-Referral Interval
+
+For both loan types, most complaints are sent to the company on the day they are received (median: 0 days).
+
+- Federal average: 2.21 days.
+- Private average: 2.29 days.
+
+This interval is not the company's resolution time.
 
 ## 8. Generated Analytical Files
 
@@ -152,7 +166,8 @@ All analytical outputs are stored in:
 |---|---|
 | `00_category_summary.csv` | Summary by student loan category |
 | `01_monthly_complaints.csv` | Monthly complaint trends |
-| `02_issue_distribution.csv` | Complaint issue distribution |
+| `02_issue_distribution.csv` | Complaint issue-group distribution |
+| `02b_issue_distribution_detailed.csv` | Distribution by original CFPB issue label |
 | `03_company_responses.csv` | Company response outcomes |
 | `04_timely_response.csv` | Timely response calculations |
 | `05_referral_intervals.csv` | Receipt-to-referral intervals |
@@ -188,7 +203,7 @@ The generated CSV files will be saved in:
 
 `analytics/outputs/`
 
-The analytical CSV outputs are generated for reporting and further analysis. The Streamlit dashboard reads the curated complaint-level Parquet dataset directly from `data/curated/cfpb/curated`.
+The analytical CSV outputs are generated for reporting and further analysis. The Streamlit dashboard (`dashboard/app.py`) reads the MongoDB serving layer, which applies the same loan-type, issue-group and date rules as this analysis.
 
 ## 11. Analytics Lead Responsibilities
 

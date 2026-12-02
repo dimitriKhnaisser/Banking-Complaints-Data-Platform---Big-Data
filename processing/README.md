@@ -10,6 +10,7 @@ This component reads Part 1's raw CFPB CSV and API response objects, produces co
 - MinIO API pages: bucket `raw`, key prefix `cfpb/api/ingest_date=.../run_id=.../response_*.json`.
 - Historical CSV headers are normalized from CFPB's labels, but `complaint_id`, `date_received`, `product`, and `issue` must be present. All CSV columns are initially read as strings. API page JSON uses an explicit schema for the CFPB `hits.hits[*]._source` envelope.
 - API complaint IDs are read as strings; API `timely` and `company_response` map to the same canonical fields as CSV `Timely response?` and `Company response to consumer`.
+- Pages from failed API runs are skipped, and the job prints which runs were skipped. These pages stay in raw storage for diagnosis, but they may be incomplete. The next successful run collects the same dates again. Pages without a manifest, such as test fixtures, are still read.
 - A successful API run's adjacent `manifest.json` supplies `completed_at_utc` for source precedence. Page paths and run IDs are retained as lineage columns. The MinIO reader downloads extracted CSVs, API response pages, and API manifests into temporary local staging; ZIP archives and `high_water_mark.json` are not treated as complaint records.
 
 ## Transformations and policies
@@ -92,4 +93,5 @@ The first command is a small synthetic API fixture run. The default local comman
 - `curated/`: unique complaint records in Parquet, including standardized fields, original category labels, dates, derived fields, source type, source path, ingest date, and API run ID where applicable.
 - `aggregates/`: complaint counts by year-month, product, sub-product, issue, and state.
 - `quarantine/`: rejected records and retained-but-suspicious records with reasons.
-- `quality_report.json`: counts, completeness, date/category validity, freshness, thresholds, warnings/failures, and input reconciliation.
+- `quality_report.json`: counts, completeness, date/category validity, freshness, thresholds, warnings/failures, and input reconciliation for the latest run, with its `run_id`.
+- `data/quality/run_id=<id>/quality_report.json`: a copy of each run's report, so runs can be compared over time. `--quality-dir` changes this folder. With `--publish`, the report is also uploaded to `cfpb/quality/run_id=<id>/` with the same run ID as the outputs.

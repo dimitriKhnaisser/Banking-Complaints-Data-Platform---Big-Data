@@ -1,0 +1,28 @@
+loan_type,issue,complaint_count,category_total,percentage
+Federal,Dealing with your lender or servicer,53718,88900,60.425196850393704
+Federal,Struggling to repay your loan,13564,88900,15.25759280089989
+Federal,Dealing with my lender or servicer,7657,88900,8.613048368953882
+Federal,Incorrect information on your report,6868,88900,7.725534308211474
+Federal,Can't repay my loan,2585,88900,2.907761529808774
+Federal,Improper use of your report,1885,88900,2.1203599550056245
+Federal,Problem with a company's investigation into an existing problem,1317,88900,1.4814398200224972
+Federal,Problem with a credit reporting company's investigation into an existing problem,782,88900,0.8796400449943756
+Federal,Credit monitoring or identity theft protection services,320,88900,0.35995500562429694
+Federal,Problem with fraud alerts or security freezes,144,88900,0.16197975253093364
+Federal,Unable to get your credit report or credit score,51,88900,0.05736782902137233
+Federal,Problem with credit report or credit score,6,88900,0.006749156355455568
+Federal,Getting a loan,3,88900,0.003374578177727784
+Private,Dealing with your lender or servicer,14371,33384,43.047567697100405
+Private,Struggling to repay your loan,6860,33384,20.54876587586868
+Private,Dealing with my lender or servicer,4632,33384,13.87491013659238
+Private,Can't repay my loan,2491,33384,7.461658279415288
+Private,Getting a loan,2310,33384,6.919482386772106
+Private,Incorrect information on your report,1397,33384,4.184639348190751
+Private,Problem with a credit reporting company's investigation into an existing problem,283,33384,0.8477114785526001
+Private,Problem with a company's investigation into an existing problem,264,33384,0.7907979870596693
+Private,Improper use of your report,235,33384,0.703930026359933
+Private,Issue with income share agreement,229,33384,0.6859573448358495
+Private,Issue where my lender is my school,196,33384,0.5871075964533908
+Private,Credit monitoring or identity theft protection services,80,33384,0.23963575365444525
+Private,Problem with fraud alerts or security freezes,23,33384,0.06889527917565301
+Private,Unable to get your credit report or credit score,13,33384,0.03894080996884735

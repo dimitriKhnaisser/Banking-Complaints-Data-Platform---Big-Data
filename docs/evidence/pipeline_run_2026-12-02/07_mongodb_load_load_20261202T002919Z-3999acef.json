@@ -1,0 +1,171 @@
+{
+  "_id": "20261202T002919Z-3999acef",
+  "run_id": "20261202T002919Z-3999acef",
+  "started_at": "2026-12-02T00:29:19.404576+00:00",
+  "finished_at": "2026-12-02T00:29:26.047030+00:00",
+  "serving_refresh_utc": "2026-12-02T00:29:26.047030+00:00",
+  "curated_dir": "/tmp/database_silo_tbf8oacm",
+  "source": "s3://raw/cfpb/processing/run_id=20261202T002904075422Z/",
+  "quality_report_generated_at_utc": "2026-12-02T00:15:25.262237+00:00",
+  "quality_status": "warning",
+  "latest_date_received": "2026-11-30",
+  "counts": {
+    "spark_retained_count": 137245,
+    "rows_read": 137245,
+    "duplicate_ids_in_input": 0,
+    "inserted": 137245,
+    "updated": 0,
+    "unchanged": 0,
+    "pruned": 0,
+    "mongodb_count": 137245,
+    "aggregate_total": 137245,
+    "aggregate_documents": 46893
+  },
+  "spark_quality": {
+    "status": "warning",
+    "warnings": [
+      "suspicious_records_present"
+    ],
+    "failures": [],
+    "field_completeness": {
+      "date_received": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "product": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "sub_product": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "issue": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "sub_issue": {
+        "present": 131354,
+        "missing": 5891,
+        "completeness": 0.9570767605377245
+      },
+      "company": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "state": {
+        "present": 135940,
+        "missing": 1305,
+        "completeness": 0.9904914568836751
+      },
+      "zip_code": {
+        "present": 137193,
+        "missing": 52,
+        "completeness": 0.9996211155233342
+      },
+      "tags": {
+        "present": 14041,
+        "missing": 123204,
+        "completeness": 0.10230609493970637
+      },
+      "consumer_consent_provided": {
+        "present": 0,
+        "missing": 137245,
+        "completeness": 0.0
+      },
+      "submitted_via": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "date_sent_to_company": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "company_response_to_consumer": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "timely_response": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      },
+      "consumer_disputed": {
+        "present": 0,
+        "missing": 137245,
+        "completeness": 0.0
+      },
+      "consumer_complaint_narrative": {
+        "present": 0,
+        "missing": 137245,
+        "completeness": 0.0
+      },
+      "company_public_response": {
+        "present": 25023,
+        "missing": 112222,
+        "completeness": 0.18232358191555248
+      },
+      "complaint_id": {
+        "present": 137245,
+        "missing": 0,
+        "completeness": 1.0
+      }
+    },
+    "date_validity": {
+      "missing_complaint_id_count": 0,
+      "invalid_complaint_id_count": 0,
+      "invalid_date_received_count": 0,
+      "missing_date_received_count": 0,
+      "invalid_date_sent_to_company_count": 0,
+      "missing_date_sent_to_company_count": 0,
+      "negative_referral_interval_count": 225
+    },
+    "freshness": {
+      "latest_date_received": "2026-11-30",
+      "lag_days": 1,
+      "latest_successful_ingestion_utc": "2026-12-01T23:41:58.133496+00:00",
+      "serving_refresh_utc": null
+    },
+    "reconciliation": {
+      "expected_input_count": 19596335,
+      "accounted_for_count": 19596335,
+      "matches": true
+    },
+    "thresholds": {
+      "failure": {
+        "maximum_rejected_rate": 0.05,
+        "retained_duplicate_ids": 0
+      },
+      "warning": {
+        "minimum_required_field_completeness": 0.8,
+        "maximum_freshness_lag_days": 7
+      }
+    }
+  },
+  "issue_grouping": {
+    "by_group": {
+      "Getting a loan": 2777,
+      "Credit reporting": 13668,
+      "Dealing with lender or servicer": 89529,
+      "Repayment difficulty": 30846,
+      "Other": 425
+    },
+    "unmapped_issues": []
+  },
+  "pruning": true,
+  "checks": {
+    "spark_retained_equals_rows_read": true,
+    "no_duplicate_ids_in_curated_input": true,
+    "mongodb_count_equals_curated_ids": true,
+    "aggregate_total_equals_mongodb_count": true
+  },
+  "status": "pass"
+}

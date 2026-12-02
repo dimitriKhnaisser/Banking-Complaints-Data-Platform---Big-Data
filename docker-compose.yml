@@ -15,6 +15,60 @@ services:
     depends_on:
       - minio
     command: ["--source", "minio", "--publish"]
+  # Part 1: scheduled incremental API collection (every INGEST_INTERVAL_HOURS, default 24).
+  # Start with: docker compose --profile scheduler up -d scheduler
+  scheduler:
+    build:
+      context: .
+      dockerfile: ingestion/Dockerfile
+    profiles: ["scheduler"]
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-raw}
+      INGEST_INTERVAL_HOURS: ${INGEST_INTERVAL_HOURS:-24}
+      INGEST_OVERLAP_DAYS: ${INGEST_OVERLAP_DAYS:-1}
+      INGEST_START_DATE: ${INGEST_START_DATE:-}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - minio
+  # Part 3: load the latest Part 2 run published to Silo into MongoDB.
+  # Run with: docker compose --profile load run --rm loader
+  loader:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    profiles: ["load"]
+    environment:
+      MONGO_ROOT_USER: ${MONGO_ROOT_USER}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_HOST: mongodb
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-raw}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - minio
+      - mongodb
+    command: ["--source", "silo"]
+  # Part 5: Streamlit dashboard, served at http://localhost:8501
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      MONGO_ROOT_USER: ${MONGO_ROOT_USER}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_HOST: mongodb
+    depends_on:
+      - mongodb
   # rustfs:
   #   image: rustfs/rustfs:latest
   #   ports:

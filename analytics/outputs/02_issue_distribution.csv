@@ -1,0 +1,10 @@
+loan_type,issue_group,complaint_count,category_total,percentage
+Federal,Dealing with lender or servicer,61375,88900,69.03824521934759
+Federal,Repayment difficulty,16149,88900,18.16535433070866
+Federal,Credit reporting,11373,88900,12.793025871766028
+Federal,Getting a loan,3,88900,0.003374578177727784
+Private,Dealing with lender or servicer,19003,33384,56.92247783369279
+Private,Repayment difficulty,9351,33384,28.01042415528397
+Private,Getting a loan,2310,33384,6.919482386772106
+Private,Credit reporting,2295,33384,6.874550682961898
+Private,Other,425,33384,1.2730649412892403

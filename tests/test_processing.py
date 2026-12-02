@@ -1,11 +1,12 @@
 import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from pyspark.sql import SparkSession
 
-from processing.curate import _parse_date, curate, read_sources
+from processing.curate import _parse_date, curate, read_sources, save_quality_report
 
 
 class ProcessingTests(unittest.TestCase):
@@ -91,6 +92,37 @@ class ProcessingTests(unittest.TestCase):
         dates = [str(row.date) if row.date else None for row in
                  frame.select(_parse_date(F.col("value")).alias("date")).collect()]
         self.assertEqual(dates, ["2026-11-25", "2026-11-25", None])
+
+    def test_pages_from_failed_api_runs_are_not_processed(self):
+        fixture = Path(__file__).parent / "fixtures" / "sample_api_response.json"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            pages = []
+            for run_id, outcome in (("good", "success"), ("bad", "failed")):
+                run_dir = Path(temp_dir) / f"run_id={run_id}"
+                run_dir.mkdir()
+                page = run_dir / "response_00001.json"
+                page.write_text(fixture.read_text(encoding="utf-8"), encoding="utf-8")
+                (run_dir / "manifest.json").write_text(
+                    json.dumps({"run_id": run_id, "outcome": outcome}), encoding="utf-8")
+                pages.append(str(page))
+
+            raw = read_sources(self.spark, [], pages)
+            sources = [row.source_file for row in raw.select("source_file").collect()]
+
+        self.assertEqual(len(sources), 1)
+        self.assertIn("run_id=good", sources[0])
+
+    def test_quality_report_is_kept_per_run(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output, quality = Path(temp_dir) / "curated", Path(temp_dir) / "quality"
+            save_quality_report({"run_id": "first", "status": "pass"}, output, quality)
+            save_quality_report({"run_id": "second", "status": "warning"}, output, quality)
+
+            latest = json.loads((output / "quality_report.json").read_text(encoding="utf-8"))
+            kept = sorted(path.parent.name for path in quality.glob("run_id=*/quality_report.json"))
+
+        self.assertEqual(latest["run_id"], "second")
+        self.assertEqual(kept, ["run_id=first", "run_id=second"])
 
 
 if __name__ == "__main__":

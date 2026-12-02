@@ -1,0 +1,133 @@
+﻿Test run on 2026-12-02
+
+== Python tests (local, MongoDB running) ==
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\User\Documents\USJ\Big Data\Project\repo\.venv\Scripts\python.exe
+rootdir: C:\Users\User\Documents\USJ\Big Data\Project\repo
+plugins: anyio-4.16.0
+collecting ... collected 82 items
+
+tests/test_acquisition.py::AcquisitionTests::test_documented_incremental_runner_command_starts PASSED [  1%]
+tests/test_acquisition.py::AcquisitionTests::test_download_high_water_mark_restores_valid_remote_state PASSED [  2%]
+tests/test_acquisition.py::AcquisitionTests::test_empty_api_response_is_success_and_window_replay_is_separate PASSED [  3%]
+tests/test_acquisition.py::AcquisitionTests::test_extract_counts_records_and_uses_ingest_date PASSED [  4%]
+tests/test_acquisition.py::AcquisitionTests::test_failed_forced_extract_preserves_previous_csv PASSED [  6%]
+tests/test_acquisition.py::AcquisitionTests::test_failed_incremental_writes_failure_manifest_without_checkpoint PASSED [  7%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_detects_short_transfer PASSED [  8%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_gives_up_after_attempts_without_progress PASSED [  9%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_is_streamed_and_records_metadata PASSED [ 10%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_preserves_existing_archive_without_force PASSED [ 12%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_restarts_when_archive_changed PASSED [ 13%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_resumes_after_dropped_connection PASSED [ 14%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_retries_temporary_http_error PASSED [ 15%]
+tests/test_acquisition.py::AcquisitionTests::test_historical_download_without_validator_does_not_resume PASSED [ 17%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_api_entrypoint_delegates_to_uploading_runner PASSED [ 18%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_caps_fr_after_ten_thousand_and_keeps_cursor_paging PASSED [ 19%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_does_not_advance_without_pagination_cursor PASSED [ 20%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_paginates_saves_raw_and_advances_watermark PASSED [ 21%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_rejects_window_over_api_offset_limit_early PASSED [ 23%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_retries_temporary_http_error PASSED [ 24%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_retries_timeout PASSED [ 25%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_runner_does_not_advance_checkpoint_when_upload_fails PASSED [ 26%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_runner_keeps_local_checkpoint_if_remote_checkpoint_upload_fails PASSED [ 28%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_runner_starts_from_saved_date_by_default PASSED [ 29%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_runner_uploads_failed_run_diagnostics_without_advancing_mark PASSED [ 30%]
+tests/test_acquisition.py::AcquisitionTests::test_incremental_uses_hit_sort_values_when_breakpoints_are_empty PASSED [ 31%]
+tests/test_acquisition.py::AcquisitionTests::test_invalid_api_json_is_preserved_before_processing_fails PASSED [ 32%]
+tests/test_acquisition.py::AcquisitionTests::test_minio_upload_refuses_unverified_existing_object PASSED [ 34%]
+tests/test_acquisition.py::AcquisitionTests::test_minio_upload_skips_identical_object_on_rerun PASSED [ 35%]
+tests/test_acquisition.py::AcquisitionTests::test_missing_remote_checkpoint_leaves_existing_local_state_unchanged PASSED [ 36%]
+tests/test_acquisition.py::AcquisitionTests::test_small_api_fixture_is_parseable PASSED [ 37%]
+tests/test_scheduler.py::SchedulerTests::test_failed_run_is_logged_and_does_not_stop_the_scheduler PASSED [ 39%]
+tests/test_scheduler.py::SchedulerTests::test_first_run_passes_start_date PASSED [ 40%]
+tests/test_scheduler.py::SchedulerTests::test_first_run_without_start_date_is_skipped PASSED [ 41%]
+tests/test_scheduler.py::SchedulerTests::test_interval_must_be_positive PASSED [ 42%]
+tests/test_scheduler.py::SchedulerTests::test_once_exits_with_the_cycle_result PASSED [ 43%]
+tests/test_scheduler.py::SchedulerTests::test_successful_cycle_uses_saved_mark_and_is_logged PASSED [ 45%]
+tests/test_scheduler.py::SchedulerTests::test_unexpected_error_is_caught PASSED [ 46%]
+tests/test_analytics.py::AnalysisScriptTests::test_complaints_before_february_2016_are_excluded_by_default PASSED [ 47%]
+tests/test_analytics.py::AnalysisScriptTests::test_duplicate_complaint_ids_stop_the_analysis PASSED [ 48%]
+tests/test_analytics.py::AnalysisScriptTests::test_invalid_states_are_excluded_even_with_combined_reasons PASSED [ 50%]
+tests/test_analytics.py::AnalysisScriptTests::test_negative_referral_intervals_are_excluded PASSED [ 51%]
+tests/test_analytics.py::AnalysisScriptTests::test_non_federal_is_counted_as_private_like_mongodb PASSED [ 52%]
+tests/test_analytics.py::AnalysisScriptTests::test_renamed_issue_labels_are_grouped PASSED [ 53%]
+tests/test_analytics.py::AnalysisScriptTests::test_timely_rate_uses_only_yes_and_no PASSED [ 54%]
+tests/test_dashboard.py::DashboardTests::test_database_unavailable_shows_a_message PASSED [ 56%]
+tests/test_dashboard.py::DashboardTests::test_detailed_issue_labels_toggle PASSED [ 57%]
+tests/test_dashboard.py::DashboardTests::test_empty_database_shows_a_message PASSED [ 58%]
+tests/test_dashboard.py::DashboardTests::test_empty_selection_shows_a_warning PASSED [ 59%]
+tests/test_dashboard.py::DashboardTests::test_missing_and_invalid_states_are_counted_not_charted PASSED [ 60%]
+tests/test_dashboard.py::DashboardTests::test_renders_all_views_with_data PASSED [ 62%]
+tests/test_dashboard.py::DashboardTests::test_reset_clears_the_filters PASSED [ 63%]
+tests/test_database.py::DocumentConversionTests::test_document_types_and_cleaning PASSED [ 64%]
+tests/test_database.py::DocumentConversionTests::test_issue_groups_merge_renamed_labels PASSED [ 65%]
+tests/test_database.py::DocumentConversionTests::test_loan_type_classification PASSED [ 67%]
+tests/test_database.py::DocumentConversionTests::test_nan_and_missing_values_become_null PASSED [ 68%]
+tests/test_database.py::DocumentConversionTests::test_numeric_complaint_id_is_stored_as_string PASSED [ 69%]
+tests/test_database.py::DocumentConversionTests::test_rows_without_id_or_date_are_rejected PASSED [ 70%]
+tests/test_database.py::SiloSourceTests::test_latest_published_run_is_downloaded PASSED [ 71%]
+tests/test_database.py::SiloSourceTests::test_specific_run_and_missing_runs PASSED [ 73%]
+tests/test_database.py::MongoServingTests::test_aggregates_match_complaints_and_refresh_after_change PASSED [ 74%]
+tests/test_database.py::MongoServingTests::test_changed_record_is_updated_and_removed_record_is_pruned PASSED [ 75%]
+tests/test_database.py::MongoServingTests::test_company_and_sub_issue_filters_use_complaint_collection PASSED [ 76%]
+tests/test_database.py::MongoServingTests::test_comparisons_start_in_february_2016_by_default PASSED [ 78%]
+tests/test_database.py::MongoServingTests::test_dashboard_filter_uses_index PASSED [ 79%]
+tests/test_database.py::MongoServingTests::test_empty_filter_selection_returns_no_rows PASSED [ 80%]
+tests/test_database.py::MongoServingTests::test_evidence_export_writes_all_artefacts PASSED [ 81%]
+tests/test_database.py::MongoServingTests::test_failed_quality_report_is_not_loaded PASSED [ 82%]
+tests/test_database.py::MongoServingTests::test_first_load_inserts_and_reconciles PASSED [ 84%]
+tests/test_database.py::MongoServingTests::test_interval_counts_separate_valid_negative_and_missing PASSED [ 85%]
+tests/test_database.py::MongoServingTests::test_missing_values_are_labelled_and_filterable PASSED [ 86%]
+tests/test_database.py::MongoServingTests::test_partial_periods_and_yearly_change_are_flagged PASSED [ 87%]
+tests/test_database.py::MongoServingTests::test_queries_return_expected_values PASSED [ 89%]
+tests/test_database.py::MongoServingTests::test_reconciliation_fails_when_spark_count_differs PASSED [ 90%]
+tests/test_database.py::MongoServingTests::test_referral_interval_query PASSED [ 91%]
+tests/test_database.py::MongoServingTests::test_renamed_issues_are_counted_together PASSED [ 92%]
+tests/test_database.py::MongoServingTests::test_rerun_is_safe_and_creates_no_duplicates PASSED [ 93%]
+tests/test_database.py::MongoServingTests::test_schema_validator_rejects_bad_document PASSED [ 95%]
+tests/test_database.py::MongoServingTests::test_spark_quality_is_stored_for_the_dashboard PASSED [ 96%]
+tests/test_database.py::MongoServingTests::test_stats_and_complaints_give_identical_results PASSED [ 97%]
+tests/test_database.py::MongoServingTests::test_unique_index_rejects_duplicate_complaint_id PASSED [ 98%]
+tests/test_database.py::MongoServingTests::test_unknown_issue_label_is_reported PASSED [100%]
+
+============================= 82 passed in 20.22s =============================
+
+== Spark tests (processing container) ==
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/02 12:18:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java 
+classes where applicable
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+ok
+  self._sock = None
+ok
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+  self._sock = None
+ok
+Skipping 1 page(s) from 1 failed API run(s): run_id=bad
+  self._sock = None
+ok
+test_quality_report_is_kept_per_run (test_processing.ProcessingTests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 21.612s
+
+OK
+

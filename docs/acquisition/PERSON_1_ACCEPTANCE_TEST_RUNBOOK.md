@@ -265,7 +265,13 @@ Replace `YYYY-MM-DD` with a real, unused UTC date. Expected evidence is the ZIP,
 
 ## 9. Schedule test
 
-No Windows scheduled task is currently registered. To set one up later, the team can configure Windows Task Scheduler to run every 12 or 24 hours:
+The schedule is handled by `ingestion/scheduler.py`. It calls this same runner every 24 hours, with a 1-day overlap. Each run is logged in `data/raw/cfpb/api/scheduler_log.jsonl`.
+
+- With Docker: `docker compose --profile scheduler up -d scheduler`
+- Locally: `python -m ingestion.scheduler`
+- One run only, for the demonstration: `python -m ingestion.scheduler --once`
+
+Windows Task Scheduler can also be used instead, every 12 or 24 hours:
 
 - Program: `<project>\.venv\Scripts\python.exe`
 - Arguments: `ingestion\run_incremental.py --overlap-days 0 --page-size 1000`

@@ -4,6 +4,8 @@
 data/
 *.zip
 *.csv
+# Small aggregated analysis results are kept as reproducible evidence (no record-level data).
+!analytics/outputs/*.csv
 __pycache__/
 .venv/
 .pytest_cache/

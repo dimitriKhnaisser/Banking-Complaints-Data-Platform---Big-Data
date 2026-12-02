@@ -1,0 +1,6 @@
+# Part 5 (dashboard) dependencies. The first line installs the Part 3 packages
+# (pymongo, pyarrow, python-dotenv, boto3) because the dashboard reuses database/queries.py.
+-r ../database/requirements.txt
+streamlit==1.50.0
+plotly==6.3.0
+pandas==2.3.2

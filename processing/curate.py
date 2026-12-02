@@ -102,6 +102,33 @@ def _expanded_paths(patterns):
     return sorted({path for pattern in patterns for path in glob.glob(pattern, recursive=True)})
 
 
+def _run_manifest(api_file):
+    manifest_path = Path(api_file).parent / "manifest.json"
+    if not manifest_path.exists():
+        return None
+    try:
+        return json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"outcome": "unreadable"}
+
+
+def _successful_api_files(api_files):
+    """Drop pages from API runs whose manifest records a failure.
+
+    Failed runs are kept in raw storage as diagnostics, but their pages may be incomplete, so they
+    are not processed; the next successful run covers the same window. Pages without a manifest
+    (for example a hand-made test fixture) are kept.
+    """
+    kept, skipped = [], []
+    for api_file in api_files:
+        manifest = _run_manifest(api_file)
+        (skipped if manifest is not None and manifest.get("outcome") != "success" else kept).append(api_file)
+    if skipped:
+        runs = sorted({Path(path).parent.name for path in skipped})
+        print(f"Skipping {len(skipped)} page(s) from {len(runs)} failed API run(s): {', '.join(runs)}")
+    return kept
+
+
 def _api_run_times(api_files):
     run_times = {}
     for api_file in api_files:
@@ -124,7 +151,7 @@ def _api_run_times(api_files):
 def read_sources(spark, historical_paths, api_paths):
     """Read raw inputs, extracting API _source records without altering raw files."""
     historical_files = _expanded_paths(historical_paths)
-    api_files = _expanded_paths(api_paths)
+    api_files = _successful_api_files(_expanded_paths(api_paths))
     if not historical_files and not api_files:
         raise FileNotFoundError("No historical CSV or incremental API page matched the input paths")
 
@@ -415,10 +442,31 @@ def curate(raw, product_filter="Student loan", sub_product_filters=None,
     return curated, quarantine, report
 
 
+def new_run_id():
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def save_quality_report(report, output_dir, quality_dir):
+    """Write the latest report next to the outputs and keep a copy per run.
+
+    ``<output_dir>/quality_report.json`` is the latest run (read by the MongoDB loader);
+    ``<quality_dir>/run_id=<id>/quality_report.json`` keeps every run's report for comparison.
+    """
+    text = json.dumps(report, indent=2) + "\n"
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "quality_report.json").write_text(text, encoding="utf-8")
+    history = Path(quality_dir) / f"run_id={report['run_id']}"
+    history.mkdir(parents=True, exist_ok=True)
+    (history / "quality_report.json").write_text(text, encoding="utf-8")
+    return history / "quality_report.json"
+
+
 def run(spark, historical_paths, api_paths, output_dir, product_filter="Student loan",
-        sub_product_filters=None, issue_filters=None):
+        sub_product_filters=None, issue_filters=None, run_id=None, quality_dir="data/quality"):
     raw = read_sources(spark, historical_paths, api_paths)
     curated, quarantine, report = curate(raw, product_filter, sub_product_filters, issue_filters)
+    report = {"run_id": run_id or new_run_id(), **report}
     manifest_times = []
     for path in _expanded_paths(historical_paths) + _expanded_paths(api_paths):
         manifest = Path(path).parent / "manifest.json"
@@ -438,14 +486,13 @@ def run(spark, historical_paths, api_paths, output_dir, product_filter="Student 
     aggregates = (curated.groupBy("year_month", "product", "sub_product", "issue", "state")
                   .agg(F.countDistinct("complaint_id").alias("complaint_count")))
     aggregates.write.mode("overwrite").parquet(str(output / "aggregates"))
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "quality_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    save_quality_report(report, output, quality_dir)
     return report
 
 
 def run_from_minio(spark, output_dir, product_filter="Student loan",
                    sub_product_filters=None, issue_filters=None,
-                   endpoint=None, bucket=None, prefix="cfpb"):
+                   endpoint=None, bucket=None, prefix="cfpb", run_id=None, quality_dir="data/quality"):
     """Stage Part 1's raw CSV and API page objects locally, then process them."""
     load_dotenv()
     access_key = os.getenv("MINIO_ROOT_USER")
@@ -486,11 +533,13 @@ def run_from_minio(spark, output_dir, product_filter="Student loan",
         if not historical and not api:
             raise FileNotFoundError(f"No raw CSV or API pages found in s3://{bucket}/{prefix}/")
         return run(spark, historical, api, output_dir, product_filter,
-                   sub_product_filters, issue_filters)
+                   sub_product_filters, issue_filters, run_id, quality_dir)
 
 
-def publish_outputs(output_dir, endpoint=None, bucket=None, prefix="cfpb/processing"):
-    """Upload a versioned copy of the outputs to S3-compatible storage."""
+def publish_outputs(output_dir, endpoint=None, bucket=None, prefix="cfpb/processing", run_id=None,
+                    quality_prefix="cfpb/quality"):
+    """Upload a versioned copy of the outputs to S3-compatible storage, plus the run's quality
+    report under ``<quality_prefix>/run_id=<id>/quality_report.json``."""
     load_dotenv()
     access_key = os.getenv("MINIO_ROOT_USER")
     secret_key = os.getenv("MINIO_ROOT_PASSWORD")
@@ -502,12 +551,16 @@ def publish_outputs(output_dir, endpoint=None, bucket=None, prefix="cfpb/process
         region_name="us-east-1", config=Config(s3={"addressing_style": "path"}),
     )
     bucket = bucket or os.getenv("S3_BUCKET", "raw")
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    run_id = run_id or new_run_id()
     destination = f"{prefix.strip('/')}/run_id={run_id}"
     root = Path(output_dir)
     for path in sorted(root.rglob("*")):
         if path.is_file() and not path.name.startswith((".", "_")):
             client.upload_file(str(path), bucket, f"{destination}/{path.relative_to(root).as_posix()}")
+    report = root / "quality_report.json"
+    if report.exists():
+        client.upload_file(str(report), bucket,
+                           f"{quality_prefix.strip('/')}/run_id={run_id}/quality_report.json")
     return f"s3://{bucket}/{destination}/"
 
 
@@ -524,22 +577,26 @@ def main(argv=None):
     parser.add_argument("--sub-product", action="append")
     parser.add_argument("--issue", action="append")
     parser.add_argument("--publish", action="store_true", help="Upload outputs to a versioned Silo/MinIO prefix")
+    parser.add_argument("--quality-dir", default="data/quality",
+                        help="Folder that keeps one quality report per run (default data/quality)")
     args = parser.parse_args(argv)
     historical = args.historical or ["data/raw/cfpb/full_load/ingest_date=*/complaints.csv"]
     api = args.api or ["data/raw/cfpb/api/ingest_date=*/run_id=*/response_*.json"]
+    run_id = new_run_id()
     spark = (SparkSession.builder.appName("cfpb-complaint-curation")
              .getOrCreate())
     try:
         if args.source == "minio":
             report = run_from_minio(spark, args.output, args.product,
                                     args.sub_product, args.issue,
-                                    args.endpoint, args.bucket, args.prefix)
+                                    args.endpoint, args.bucket, args.prefix, run_id, args.quality_dir)
         else:
             report = run(spark, historical, api, args.output, args.product,
-                         args.sub_product, args.issue)
+                         args.sub_product, args.issue, run_id, args.quality_dir)
         print(json.dumps(report, indent=2))
+        print(f"Quality report kept at {Path(args.quality_dir) / f'run_id={run_id}' / 'quality_report.json'}")
         if args.publish:
-            print("Published outputs:", publish_outputs(args.output, args.endpoint, args.bucket))
+            print("Published outputs:", publish_outputs(args.output, args.endpoint, args.bucket, run_id=run_id))
         if report["status"] == "fail":
             raise SystemExit(2)
     finally:
