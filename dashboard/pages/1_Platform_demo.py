@@ -1,4 +1,4 @@
-"""Platform demo page: live evidence for Parts 1 to 4, read from MinIO, MongoDB and the analysis outputs."""
+"""Demo page for Parts 1 to 4. It reads MinIO, MongoDB and the analysis tables directly, so it always shows the latest runs."""
 import json
 import sys
 from pathlib import Path
@@ -15,8 +15,8 @@ from database.config import COMPLAINTS, STATS, get_client, get_db, get_s3_client
 
 st.set_page_config(page_title="Platform demo", layout="wide")
 st.title("Platform demo: from raw data to dashboard")
-st.caption("Live evidence for each part of the platform. Press R (or use the Refresh button) after running a "
-           "command, and the page shows the newest run.")
+st.caption("One tab per part of the platform. After you run one of the commands below, click Refresh to see "
+           "the new run.")
 if st.button("Refresh"):
     st.cache_data.clear()
 
@@ -24,7 +24,7 @@ FEDERAL, PRIVATE = "#1f5fa8", "#e07a3f"
 ANALYTICS = PROJECT_ROOT / "analytics" / "outputs"
 
 
-# ---------- data access ----------
+# ---------- reading MinIO and MongoDB ----------
 @st.cache_resource
 def s3():
     return get_s3_client(), s3_bucket()
@@ -111,7 +111,7 @@ with part1:
         c[0].metric("High-water mark", hwm.get("high_water_mark", "-"))
         c[1].metric("Overlap (days)", hwm.get("overlap_days", "-"))
         c[2].metric("Last successful run", str(hwm.get("last_successful_run_id", "-")).split("-")[0])
-    st.info("Live trigger (same code as the 24-hour scheduler):  \n"
+    st.info("Run one collection now (the same code the scheduler runs every 24 hours):  \n"
             "`docker compose --profile scheduler run --rm scheduler python -m ingestion.scheduler --once`")
 
 # ---------- Part 2 ----------
@@ -152,7 +152,7 @@ with part2:
             st.dataframe(cdf, hide_index=True, use_container_width=True, height=250)
         with st.expander("Full quality report"):
             st.json(q)
-    st.info("Small live demo with a bad record and a duplicate:  \n"
+    st.info("Small test run with four records, one invalid and one duplicate (it does not touch the real data):  \n"
             "`docker compose --profile processing run --rm -v \"${PWD}/tests/fixtures:/fixtures:ro\" processing "
             "--historical /fixtures/demo_historical.txt --api /fixtures/sample_api_response.json "
             "--output data/curated/feature-demo`")
@@ -201,7 +201,7 @@ with part3:
             st.plotly_chart(fig, use_container_width=True)
     except Exception as exc:  # noqa: BLE001
         st.error(f"MongoDB is not reachable: {exc}")
-    st.info("Live rerun (run it twice, the complaint count stays the same):  \n"
+    st.info("Load the data again (run it twice: the number of complaints stays the same):  \n"
             "`docker compose --profile load run --rm loader`")
 
 # ---------- Part 4 ----------

@@ -78,7 +78,7 @@ Output: `03_company_responses.csv`
 
 The timely response rate is calculated as:
 
-Timely Response Rate = (Yes / (Yes + No)) Ã— 100
+Timely Response Rate = (Yes / (Yes + No)) × 100
 
 Only valid Yes and No records are included in the denominator.
 

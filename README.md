@@ -23,13 +23,13 @@ Historical files are downloaded as a stream and extracted/count-checked with str
 
 First copy `.env.example` to `.env` and fill in your local passwords.
 
-Start MinIO, MongoDB and the dashboard with one command:
+Start MinIO, MongoDB, the dashboard and the MongoDB viewer with one command:
 
 ```bat
 docker compose up -d
 ```
 
-The dashboard opens at `http://localhost:8501`.
+The dashboard opens at `http://localhost:8501` (the demo page for Parts 1 to 4 is in its left sidebar), the MinIO console at `http://localhost:9001` and the MongoDB viewer at `http://localhost:8081`.
 
 The other steps are started only when needed:
 
@@ -239,9 +239,30 @@ Open the local Streamlit URL displayed in the terminal, normally `http://localho
 
 The dashboard also starts in Docker with `docker compose up -d`.
 
+### Demo page and viewers for the live demonstration
+
+The dashboard has a second page, **Platform demo** (left sidebar), with one tab for each of Parts 1 to 4. It reads MinIO, MongoDB and `analytics/outputs/` directly, so after a new run you only need to click Refresh:
+
+- Part 1: the historical file and its manifest, every API run and the high-water mark.
+- Part 2: the latest Spark quality report, with the record counts, the reconciliation and field completeness.
+- Part 3: the collections, the load history, the indexes and one aggregation.
+- Part 4: the main results and the charts for our two demo questions.
+
+Two other tools help to look inside the platform during the demonstration:
+
+- **Mongo Express** at `http://localhost:8081` shows the MongoDB collections and documents. It starts with `docker compose up -d`, only accepts connections from your own computer, and asks for the `MONGO_ROOT_USER` and `MONGO_ROOT_PASSWORD` from `.env`. It is only a viewer: the platform does not need it.
+- **The Spark UI** at `http://localhost:4040` only exists while a Spark job is running. To open it on the curated data without changing anything, run:
+
+```bat
+docker compose --profile processing run --rm -e SPARK_LOCAL_IP=0.0.0.0 -p 4040:4040 --entrypoint python processing -c "from pyspark.sql import SparkSession; s=SparkSession.builder.appName('cfpb-demo').getOrCreate(); df=s.read.parquet('data/curated/cfpb/curated'); print(df.count()); input('Spark UI at http://localhost:4040 - press Enter to stop')"
+```
+
+`SPARK_LOCAL_IP=0.0.0.0` is needed here because the processing service normally keeps Spark on the container's own address, which the browser cannot reach.
+
 Dashboard files:
 
 - `dashboard/app.py` – Streamlit dashboard.
+- `dashboard/pages/1_Platform_demo.py` – Demo page for Parts 1 to 4.
 - `dashboard/requirements.txt` – Dashboard dependencies.
 - `dashboard/README.md` – Dashboard operating guide.
 
