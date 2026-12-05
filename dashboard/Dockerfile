@@ -6,6 +6,7 @@ COPY dashboard/requirements.txt ./dashboard/requirements.txt
 RUN pip install --no-cache-dir -r dashboard/requirements.txt
 COPY database ./database
 COPY dashboard ./dashboard
+COPY analytics/outputs ./analytics/outputs
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8501
 CMD ["python", "-m", "streamlit", "run", "dashboard/app.py", \

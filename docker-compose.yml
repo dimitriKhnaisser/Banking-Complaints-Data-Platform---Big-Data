@@ -67,8 +67,13 @@ services:
       MONGO_ROOT_USER: ${MONGO_ROOT_USER}
       MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
       MONGO_HOST: mongodb
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-raw}
     depends_on:
       - mongodb
+      - minio
   # rustfs:
   #   image: rustfs/rustfs:latest
   #   ports:
@@ -103,6 +108,19 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
     volumes:
       - mongo_data:/data/db
+  # Web viewer for MongoDB at http://localhost:8081 (this machine only).
+  # Sign in with the same MONGO_ROOT_USER / MONGO_ROOT_PASSWORD as in .env.
+  mongo-express:
+    image: mongo-express:1.0.2
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_ROOT_USER}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    depends_on:
+      - mongodb
+    restart: unless-stopped
 
 volumes:
   #rustfs_data:
